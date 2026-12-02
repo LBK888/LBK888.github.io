@@ -14,7 +14,7 @@ button{font:inherit;border:0;border-radius:10px;padding:11px 17px;cursor:pointer
 .notice{font-size:14px;color:var(--muted);min-height:22px;margin:12px 0 0}.notice.error{color:var(--error)}.notice.good{color:var(--ok);font-weight:700}
 .token-area{margin-top:20px;border-top:1px dashed var(--line);padding-top:17px;display:flex;align-items:center;gap:13px;flex-wrap:wrap}.token-area strong{font-size:13px;color:var(--muted)}.token{display:flex;gap:8px}.digit{min-width:54px;height:58px;background:var(--blue-soft);border:1.5px solid #c2dced;border-radius:11px;display:grid;place-items:center;font-size:25px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}.digit span{display:block;text-align:center;font-size:10px;color:var(--muted);font-weight:600;line-height:1.0}.digit-container{display:flex;flex-direction:column;gap:4px}.small-center{text-align:center;color:var(--muted);font-size:12px}.arrow{font-size:24px;color:#9dafbf}
 .calc-panel{background:#fcfdff;border:1px dashed #bdcfde;border-radius:14px;padding:18px}.section-head{font-size:16px;font-weight:800;margin:0 0 9px}.calc-sub{font-size:13px;color:var(--muted);margin:0 0 15px}.circles{display:flex;gap:12px;align-items:start;flex-wrap:wrap}.circle-entry{display:flex;flex-direction:column;align-items:center;gap:6px}.circle-entry label{font-size:13px;font-weight:800;color:var(--muted)}.circle-entry input{width:67px;height:67px;border-radius:50%;border:2.2px solid #57a58e;background:var(--teal-soft);font-size:24px;font-weight:800;text-align:center;color:#155b4c;outline-offset:3px}.circle-entry.output input{background:var(--violet-soft);color:#664c93;border-color:#a38bbf}.circle-entry input.wrong{border-color:#cb5555;background:#fff0f0;color:#bd3535}.circle-entry input.right{border-color:#1a9b6c;background:#e9faee}.action-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:19px}.action-bar .notice{margin:0}
-.result{display:none;border:1px solid #afe0ce;background:#f0fbf6;border-radius:14px;margin-top:19px;padding:18px}.result.show{display:block}.code-output{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace;color:#0a664d;font-size:clamp(32px,5vw,51px);font-weight:800;letter-spacing:.1em;margin:7px 0 10px}.code-detail{color:#477064;font-size:13px;margin:0 0 14px}@media(max-width:410px){.circle-entry input{width:52px;height:52px;font-size:21px}.circles{gap:7px}.digit{min-width:44px;height:51px}}
+.result{display:none;border:1px solid #afe0ce;background:#f0fbf6;border-radius:14px;margin-top:19px;padding:18px}.result.show{display:block}.code-output{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace;color:#0a664d;font-size:clamp(32px,5vw,51px);font-weight:800;letter-spacing:.1em;margin:7px 0 10px}@media(max-width:410px){.circle-entry input{width:52px;height:52px;font-size:21px}.circles{gap:7px}.digit{min-width:44px;height:51px}}
 .invite-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.play-link{display:inline-flex;align-items:center;min-height:44px;padding:10px 17px;border-radius:10px;background:#0b7356;color:white;font-weight:700;text-decoration:none}.play-link:hover{background:#095740}.play-link:focus-visible{outline:2px solid #1a6fb5;outline-offset:3px}
 @media(max-width:710px){.panel{padding:20px 15px}}
 @media print{body{background:white}header{background:#f0f5f9;color:var(--navy);padding:15px}.panel{break-inside:avoid;box-shadow:none}button{display:none}}
@@ -76,7 +76,6 @@ button{font:inherit;border:0;border-radius:10px;padding:11px 17px;cursor:pointer
       <div class="result" id="result" aria-live="polite">
         <strong>🎉 全部正確！你的遊戲邀請碼</strong>
         <div class="code-output" id="fullCode"></div>
-        <p class="code-detail" id="codeDetail"></p>
         <div class="invite-actions">
           <a class="play-link" id="gameInvite">開啟遊戲，開始解謎</a>
           <button class="secondary" type="button" id="copyCode">複製邀請碼</button>
@@ -103,7 +102,6 @@ button{font:inherit;border:0;border-radius:10px;padding:11px 17px;cursor:pointer
   function resetOutputs(){
     $('result').classList.remove('show');
     $('fullCode').textContent='';
-    $('codeDetail').textContent='';
     $('gameInvite').removeAttribute('href');
     $('copyCode').textContent='複製邀請碼';
     yBoxes.forEach(el=>el.classList.remove('right','wrong'));
@@ -158,7 +156,6 @@ button{font:inherit;border:0;border-radius:10px;padding:11px 17px;cursor:pointer
     if(!values.every((z,i)=>z===y[i])){
       message('outputMessage','尚未全對。紅色圓圈代表計算不正確，請重新計算。','error');return;
     }
-    // checksum = a + 2b + 3c + 4d + 5e (mod 26), a→0, ..., z→25
     const sum=values.reduce((s,d,i)=>s+d*(i+1),0);
     const index=sum%26;
     const letter=String.fromCharCode(97+index);
@@ -167,7 +164,6 @@ button{font:inherit;border:0;border-radius:10px;padding:11px 17px;cursor:pointer
     const inviteUrl=new URL(gameEntry);
     inviteUrl.hash=new URLSearchParams({invite:code}).toString();
     $('gameInvite').href=inviteUrl.href;
-    $('codeDetail').textContent=`小寫驗證字母：(${values.map((d,i)=>`${i+1}×${d}`).join(' + ')}) mod 26 = ${index} → ${letter}`;
     $('result').classList.add('show');
     message('outputMessage','✓ 五個答案全部正確！已取得遊戲邀請碼。','good');
   }
