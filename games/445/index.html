@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4–4–5 全連接神經網路｜手算答案驗證</title>
+<style>
+:root{color-scheme:light;--navy:#142b43;--ink:#203144;--muted:#697d90;--line:#dae4ed;--background:#f3f7fa;--blue:#2778b3;--blue-soft:#e8f3fc;--teal:#1f806a;--teal-soft:#e6f6ef;--violet:#7557a3;--violet-soft:#f2edfa;--orange:#b77723;--error:#b64242;--ok:#168263}
+*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans TC','Microsoft JhengHei',sans-serif;line-height:1.55}
+header{background:linear-gradient(130deg,#18334f,#25496b);color:white;padding:34px max(20px,calc((100vw - 1050px)/2)) 31px}
+.pill{font-size:12px;letter-spacing:.09em;background:#ffffff23;display:inline-block;padding:4px 11px;border-radius:100px;font-weight:700}
+header h1{font-size:clamp(24px,4vw,36px);line-height:1.25;margin:13px 0 9px;letter-spacing:-.035em}header p{margin:0;color:#dae6f0;font-size:15px}
+main{max-width:1050px;margin:24px auto 60px;padding:0 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:0 5px 20px #1638510a;margin:16px 0;padding:25px}.title-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}.step{display:inline-flex;width:35px;height:35px;border-radius:10px;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-weight:800;flex:none}.title-row h2{font-size:21px;margin:0}.hint{color:var(--muted);font-size:14px;margin-top:0}.input-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}label.field-label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}input{font:inherit}input.id{padding:10px 13px;border:1.5px solid #b7c9d7;border-radius:10px;font-size:22px;letter-spacing:.08em;width:min(100%,260px);font-variant-numeric:tabular-nums;outline-offset:2px}
+button{font:inherit;border:0;border-radius:10px;padding:11px 17px;cursor:pointer;font-weight:700;transition:background .15s,transform .15s}button:active{transform:translateY(1px)}button.primary{background:var(--navy);color:white}button.secondary{background:#e9f0f5;color:#244761}button.check{background:var(--teal);color:white}button:disabled{cursor:not-allowed;opacity:.42;transform:none}
+.notice{font-size:14px;color:var(--muted);min-height:22px;margin:12px 0 0}.notice.error{color:var(--error)}.notice.good{color:var(--ok);font-weight:700}
+.token-area{margin-top:20px;border-top:1px dashed var(--line);padding-top:17px;display:flex;align-items:center;gap:13px;flex-wrap:wrap}.token-area strong{font-size:13px;color:var(--muted)}.token{display:flex;gap:8px}.digit{min-width:54px;height:58px;background:var(--blue-soft);border:1.5px solid #c2dced;border-radius:11px;display:grid;place-items:center;font-size:25px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}.digit span{display:block;text-align:center;font-size:10px;color:var(--muted);font-weight:600;line-height:1.0}.digit-container{display:flex;flex-direction:column;gap:4px}.small-center{text-align:center;color:var(--muted);font-size:12px}.arrow{font-size:24px;color:#9dafbf}
+.math-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}@media(max-width:710px){.math-grid{grid-template-columns:1fr}.panel{padding:20px 15px}}
+.math-card{min-width:0;background:#f9fbfd;border:1px solid #e2eaf0;border-radius:12px;padding:16px}.math-card h3{margin:0 0 3px;font-size:15px}.formula{font-size:13px;color:var(--muted);margin:0 0 11px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}th,td{border:1px solid #d5e0e9;padding:7px 3px}th{background:#dcecf8;color:#285a83;font-size:12px}table.violet th{background:#ebe5f4;color:#62478b}td:first-child{font-weight:800}td:last-child{background:#f2f5f8}
+.calc-panel{background:#fcfdff;border:1px dashed #bdcfde;border-radius:14px;padding:18px}.section-head{font-size:16px;font-weight:800;margin:0 0 9px}.calc-sub{font-size:13px;color:var(--muted);margin:0 0 15px}.circles{display:flex;gap:12px;align-items:start;flex-wrap:wrap}.circle-entry{display:flex;flex-direction:column;align-items:center;gap:6px}.circle-entry label{font-size:13px;font-weight:800;color:var(--muted)}.circle-entry input{width:67px;height:67px;border-radius:50%;border:2.2px solid #57a58e;background:var(--teal-soft);font-size:24px;font-weight:800;text-align:center;color:#155b4c;outline-offset:3px}.circle-entry.output input{background:var(--violet-soft);color:#664c93;border-color:#a38bbf}.circle-entry input.wrong{border-color:#cb5555;background:#fff0f0;color:#bd3535}.circle-entry input.right{border-color:#1a9b6c;background:#e9faee}.action-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:19px}.action-bar .notice{margin:0}
+.result{display:none;border:1px solid #afe0ce;background:#f0fbf6;border-radius:14px;margin-top:19px;padding:18px}.result.show{display:block}.code-output{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace;color:#0a664d;font-size:clamp(32px,5vw,51px);font-weight:800;letter-spacing:.1em;margin:7px 0 10px}.code-detail{color:#477064;font-size:13px;margin:0 0 14px}.privacy{font-size:12px;color:var(--muted);text-align:center;margin:26px auto}.extra{font-size:13px;color:var(--muted);background:#f0f5f8;border-radius:9px;padding:10px 12px;margin-top:15px}.extra strong{color:var(--ink)}.mono{font-family:Consolas,monospace}a{color:#2868a8}@media(max-width:410px){.circle-entry input{width:52px;height:52px;font-size:21px}.circles{gap:7px}.digit{min-width:44px;height:51px}}
+@media print{body{background:white}header{background:#f0f5f9;color:var(--navy);padding:15px}header p{color:var(--muted)}.panel{break-inside:avoid;box-shadow:none}button{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="pill">OFFLINE · 4 → 4 → 5 · INTEGER WEIGHTS</div>
+  <h1>全連接神經網路｜手算驗證</h1>
+  <p>輸入學號，使用紙本權重表手算，再依序填入隱藏層與輸出層答案。完全離線，不會上傳學號。</p>
+</header>
+<main>
+  <section class="panel" aria-labelledby="head1">
+    <div class="title-row"><span class="step">1</span><h2 id="head1">輸入你的學號</h2></div>
+    <p class="hint">學號請輸入完整 8 位數字，包含開頭的 0。程式會擷取「第 3 碼＋最後 3 碼」作為四個輸入值。</p>
+    <div class="input-row">
+      <div><label class="field-label" for="studentId">8 位學號</label><input class="id" type="text" id="studentId" placeholder="例如 01533003" inputmode="numeric" autocomplete="off" maxlength="8" spellcheck="false" aria-describedby="idMessage"></div>
+      <button class="primary" id="applyId" type="button">產生四個輸入</button>
+      <button class="secondary" id="demo" type="button">帶入範例</button>
+    </div>
+    <p class="notice" id="idMessage" role="status" aria-live="polite">請先輸入學號。</p>
+    <div class="token-area">
+      <strong>輸入節點</strong><div class="arrow">→</div>
+      <div class="token" id="inputDigits">
+        <div class="digit-container"><div class="digit">–</div><div class="small-center">x₁</div></div>
+        <div class="digit-container"><div class="digit">–</div><div class="small-center">x₂</div></div>
+        <div class="digit-container"><div class="digit">–</div><div class="small-center">x₃</div></div>
+        <div class="digit-container"><div class="digit">–</div><div class="small-center">x₄</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="head2">
+    <div class="title-row"><span class="step">2</span><h2 id="head2">手算權重表</h2></div>
+    <p class="hint">完全全連接：相鄰兩層的每條連線都有<strong>非零整數權重</strong>。第一層有 4 個隱藏神經元，第二層有 5 個輸出神經元。</p>
+    <div class="math-grid">
+      <div class="math-card"><h3>第一層：輸入 x → 隱藏 h</h3><p class="formula">hᵢ = ReLU(Σ W₁,ᵢⱼ × xⱼ + b₁,ᵢ)</p>
+        <table><thead><tr><th>h</th><th>x₁</th><th>x₂</th><th>x₃</th><th>x₄</th><th>b₁</th></tr></thead><tbody>
+          <tr><td>h₁</td><td>1</td><td>1</td><td>1</td><td>2</td><td>0</td></tr>
+          <tr><td>h₂</td><td>2</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>h₃</td><td>2</td><td>1</td><td>2</td><td>2</td><td>0</td></tr>
+          <tr><td>h₄</td><td>2</td><td>2</td><td>1</td><td>2</td><td>0</td></tr>
+        </tbody></table>
+      </div>
+      <div class="math-card"><h3>第二層：隱藏 h → 輸出 y</h3><p class="formula">yᵢ = Σ W₂,ᵢⱼ × hⱼ + b₂,ᵢ</p>
+        <table class="violet"><thead><tr><th>y</th><th>h₁</th><th>h₂</th><th>h₃</th><th>h₄</th><th>b₂</th></tr></thead><tbody>
+          <tr><td>y₁</td><td>1</td><td>2</td><td>−1</td><td>−1</td><td>0</td></tr>
+          <tr><td>y₂</td><td>−2</td><td>−2</td><td>1</td><td>2</td><td>0</td></tr>
+          <tr><td>y₃</td><td>−2</td><td>−2</td><td>2</td><td>1</td><td>0</td></tr>
+          <tr><td>y₄</td><td>2</td><td>1</td><td>−1</td><td>−1</td><td>0</td></tr>
+          <tr><td>y₅</td><td>−1</td><td>−2</td><td>1</td><td>1</td><td>9</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <p class="extra"><strong>激活函數：</strong>ReLU(z) = max(0, z)。先完成每個神經元的加權總和，再套用 ReLU；輸出層不使用 ReLU。建議先在紙上計算，再輸入下方答案。</p>
+  </section>
+
+  <section class="panel" aria-labelledby="head3">
+    <div class="title-row"><span class="step">3</span><h2 id="head3">檢查隱藏層（4 個神經元）</h2></div>
+    <p class="hint">每一個圓圈填一個整數；這個步驟可以幫你找出中間計算錯誤，也可以直接跳到第 4 步。</p>
+    <div class="calc-panel">
+      <p class="section-head">h = ReLU(W₁x)</p>
+      <div class="circles" id="hiddenInputs">
+        <div class="circle-entry"><label for="h1">h₁</label><input id="h1" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></div>
+        <div class="circle-entry"><label for="h2">h₂</label><input id="h2" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></div>
+        <div class="circle-entry"><label for="h3">h₃</label><input id="h3" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></div>
+        <div class="circle-entry"><label for="h4">h₄</label><input id="h4" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></div>
+      </div>
+      <div class="action-bar"><button class="secondary" id="checkHidden" type="button" disabled>檢查隱藏層</button><p class="notice" id="hiddenMessage" role="status" aria-live="polite"></p></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="head4">
+    <div class="title-row"><span class="step">4</span><h2 id="head4">提交五個輸出答案</h2></div>
+    <p class="hint">依照 y₁、y₂、y₃、y₄、y₅ 的順序填寫；每一個圓圈必須是 0～9 的一個數字。</p>
+    <div class="calc-panel">
+      <p class="section-head">y = W₂h + b₂</p>
+      <div class="circles" id="outputInputs">
+        <div class="circle-entry output"><label for="y1">y₁</label><input id="y1" type="text" inputmode="numeric" maxlength="1" autocomplete="off"></div>
+        <div class="circle-entry output"><label for="y2">y₂</label><input id="y2" type="text" inputmode="numeric" maxlength="1" autocomplete="off"></div>
+        <div class="circle-entry output"><label for="y3">y₃</label><input id="y3" type="text" inputmode="numeric" maxlength="1" autocomplete="off"></div>
+        <div class="circle-entry output"><label for="y4">y₄</label><input id="y4" type="text" inputmode="numeric" maxlength="1" autocomplete="off"></div>
+        <div class="circle-entry output"><label for="y5">y₅</label><input id="y5" type="text" inputmode="numeric" maxlength="1" autocomplete="off"></div>
+      </div>
+      <div class="action-bar"><button class="check" id="checkOutput" type="button" disabled>驗證答案並產生代碼</button><p class="notice" id="outputMessage" role="status" aria-live="polite"></p></div>
+      <div class="result" id="result" aria-live="polite">
+        <strong>🎉 全部正確！你的六字元代碼</strong>
+        <div class="code-output" id="fullCode"></div>
+        <p class="code-detail" id="codeDetail"></p>
+        <button class="primary" type="button" id="copyCode">複製六字元代碼</button>
+      </div>
+    </div>
+  </section>
+  <p class="privacy">所有計算只在你的瀏覽器中進行，不需網路、伺服器或安裝套件。代碼為課堂練習用途，不是防偽或身分認證密碼。</p>
+</main>
+<script>
+'use strict';
+(() => {
+  const W1 = [[1,1,1,2],[2,1,1,1],[2,1,2,2],[2,2,1,2]];
+  const W2 = [[1,2,-1,-1],[-2,-2,1,2],[-2,-2,2,1],[2,1,-1,-1],[-1,-2,1,1]];
+  const b2 = [0,0,0,0,9];
+  const $ = id => document.getElementById(id);
+  const hBoxes = Array.from({length:4},(_,i)=>$('h'+(i+1)));
+  const yBoxes = Array.from({length:5},(_,i)=>$('y'+(i+1)));
+  let currentId = '', x = null, h = null, y = null;
+
+  function message(id, text, type='') {
+    const el=$(id); el.textContent=text; el.className='notice'+(type?' '+type:'');
+  }
+  function resetOutputs(){
+    $('result').classList.remove('show'); $('fullCode').textContent='';
+    yBoxes.forEach(el=>el.classList.remove('right','wrong'));
+    message('outputMessage','');
+  }
+  function clearAll(){
+    x=h=y=null; currentId='';
+    $('checkHidden').disabled=true; $('checkOutput').disabled=true;
+    hBoxes.concat(yBoxes).forEach(el=>{el.value='';el.classList.remove('right','wrong')});
+    $('inputDigits').querySelectorAll('.digit').forEach(el=>el.textContent='–');
+    message('hiddenMessage',''); resetOutputs();
+  }
+  function applyId(){
+    const id=$('studentId').value.trim();
+    if (!/^\d{8}$/.test(id)){
+      clearAll(); message('idMessage','學號必須剛好 8 位數字（例如 01533003）。','error');return;
+    }
+    currentId=id;
+    const four=id[2]+id.slice(-3);
+    x=Array.from(four,Number);
+    h=W1.map(row=>Math.max(0,row.reduce((s,w,i)=>s+w*x[i],0)));
+    y=W2.map((row,j)=>row.reduce((s,w,i)=>s+w*h[i],b2[j]));
+    $('inputDigits').querySelectorAll('.digit').forEach((el,i)=>el.textContent=x[i]);
+    hBoxes.concat(yBoxes).forEach(el=>{el.value='';el.classList.remove('right','wrong')});
+    message('idMessage','擷取成功：第 3 碼 '+id[2]+'，最後 3 碼 '+id.slice(-3)+'。請開始手算。','good');
+    message('hiddenMessage',''); resetOutputs();
+    $('checkHidden').disabled=false; $('checkOutput').disabled=false;
+    hBoxes[0].focus();
+  }
+  function parsedInputs(boxes,upper){
+    const v=boxes.map(el=>el.value.trim());
+    if(v.some(s=>!/^\d+$/.test(s)||Number(s)>upper))return null;
+    return v.map(Number);
+  }
+  function highlight(boxes,answers,values){
+    boxes.forEach((el,i)=>{el.classList.remove('right','wrong');el.classList.add(values[i]===answers[i]?'right':'wrong')});
+  }
+  function checkHidden(){
+    if(!h)return;
+    const values=parsedInputs(hBoxes,999);
+    if(!values){message('hiddenMessage','請在四個圓圈填入非負整數。','error');return;}
+    highlight(hBoxes,h,values);
+    if(values.every((z,i)=>z===h[i]))message('hiddenMessage','✓ 四個隱藏神經元都正確！','good');
+    else message('hiddenMessage','有計算錯誤，紅色圓圈請重新檢查加權和。','error');
+  }
+  function checkOutput(){
+    if(!y)return;
+    const values=parsedInputs(yBoxes,9);
+    if(!values){resetOutputs();message('outputMessage','請填入五個 0～9 的單位數字。','error');return;}
+    resetOutputs();
+    highlight(yBoxes,y,values);
+    if(!values.every((z,i)=>z===y[i])){
+      message('outputMessage','尚未全對。紅色圓圈代表計算不正確，請重新計算。','error');return;
+    }
+    // checksum = a + 2b + 3c + 4d + 5e (mod 26), a→0, ..., z→25
+    const sum=values.reduce((s,d,i)=>s+d*(i+1),0);
+    const index=sum%26;
+    const letter=String.fromCharCode(97+index);
+    const five=values.join('');
+    $('fullCode').textContent=five+letter;
+    $('codeDetail').textContent=`小寫驗證字母：(${values.map((d,i)=>`${i+1}×${d}`).join(' + ')}) mod 26 = ${index} → ${letter}`;
+    $('result').classList.add('show');
+    message('outputMessage','✓ 五個答案全部正確！已產生六字元代碼。','good');
+  }
+  $('studentId').addEventListener('input',()=>{clearAll();message('idMessage','學號已修改，請重新按「產生四個輸入」。');});
+  $('studentId').addEventListener('keydown',e=>{if(e.key==='Enter')applyId()});
+  $('applyId').addEventListener('click',applyId);
+  $('demo').addEventListener('click',()=>{$('studentId').value='01533003';applyId()});
+  $('checkHidden').addEventListener('click',checkHidden);
+  $('checkOutput').addEventListener('click',checkOutput);
+  hBoxes.forEach(el=>el.addEventListener('input',()=>{el.classList.remove('right','wrong');message('hiddenMessage','')}));
+  yBoxes.forEach((el,i)=>el.addEventListener('input',()=>{
+    el.classList.remove('right','wrong');resetOutputs();
+    if(el.value.length===1&&i<yBoxes.length-1&&/^\d$/.test(el.value))yBoxes[i+1].focus();
+  }));
+  $('copyCode').addEventListener('click',async()=>{
+    const val=$('fullCode').textContent;
+    try{await navigator.clipboard.writeText(val);$('copyCode').textContent='已複製 ✓'}
+    catch{const range=document.createRange();range.selectNodeContents($('fullCode'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);$('copyCode').textContent='請手動複製已選取文字'}
+  });
+})();
+</script>
+</body>
+</html>
