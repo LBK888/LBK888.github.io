@@ -7,7 +7,7 @@ import { SPECIES, SPECIES_BY_ID } from './creatures.js';
 import { Rng, clamp, lerp, sstep, hex, TAU, damp } from './util.js';
 import { T } from './fx.js';
 
-const S2 = Math.SQRT1_2;
+const S2 = Math.SQRT1_2, RARITY = [0, 1, 1, 0.17, 0.035];
 
 /* ---------- 材質 ---------- */
 export const lifeMat = mat({
@@ -313,7 +313,7 @@ export class Ecosystem {
       if (pick) this.settle(L, R, pick, k);
     }
     if (this.rare > 0) {
-      const pick = r.weighted(SPECIES.map((s) => [s, s.r > 1 ? this.weight(s, alt, L, k) * (s.r === 3 ? 2.4 : 1) + 1e-6 * (this.weight(s, alt, L, 1) > 0 ? 1 : 0) : 0]));
+      const pick = r.weighted(SPECIES.map((s) => [s, s.r > 1 ? this.weight(s, alt, L, k) * [0, 1, 1, 1.7, 2][s.r] + 1e-6 * (this.weight(s, alt, L, 1) > 0 ? 1 : 0) : 0]));
       if (pick) { this.settle(L, R, pick, k); this.rare--; }
     }
   }
@@ -321,9 +321,9 @@ export class Ecosystem {
     const [a, b] = s.a, m = this.altScale > 4 ? 4 : 8; if (alt < a - 1e-3 || alt > b) return 0;
     let w = s.w * this.deck[s.id] * Math.min(1, 0.35 + (alt - a) / m) * Math.min(1, 0.15 + (b - alt) / m);
     if (['crawl', 'sit', 'burrow'].includes(s.move) && !L.ledges.length && !(s.move === 'sit' && L.spots && L.spots.length)) return 0;
-    const g = L.i - (this.recent[s.id] ?? -99), fast = this.altScale > 4 ? 2.5 : 1, min = s.r === 3 ? 24 : s.s > 1.3 ? 9 : s.s > 0.55 && s.move !== 'fly' && s.move !== 'drift' ? 5 : 2;
-    if (g < min / fast) { if (s.s > 0.55 || s.r === 3) return 0; w *= 0.03; }
-    if (s.r === 3) w *= 0.55; if (s.s * k < 0.12) w = 0;
+    const g = L.i - (this.recent[s.id] ?? -99), fast = this.altScale > 4 ? 2.5 : 1, min = s.r > 3 ? 40 : s.r === 3 ? 24 : s.s > 1.3 ? 9 : s.s > 0.55 && s.move !== 'fly' && s.move !== 'drift' ? 5 : 2;
+    if (g < min / fast) { if (s.s > 0.55 || s.r >= 3) return 0; w *= 0.03; }
+    w *= RARITY[s.r]; if (s.s * k < 0.12) w = 0;
     return w;
   }
   settle(L, R, s, k) {

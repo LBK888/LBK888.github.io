@@ -1,78 +1,10 @@
 // 生物模型。朝 +x 前進、+y 向上，體長約 1 單位。
 import { Mesher, mix3, hex } from './geo.js';
 import { Rng, clamp, lerp, TAU, sstep } from './util.js';
-
-const mixc = (a, b, t, e) => { const c = mix3(typeof a === 'string' ? hex(a) : a, typeof b === 'string' ? hex(b) : b, clamp(t, 0, 1)); if (e) c[3] = e; return c; };
-const em = (c, e) => { const q = typeof c === 'string' ? hex(c) : c.slice(0, 3); q[3] = e; return q; };
-// Catmull-Rom 內插剖面：pts = [[u, ...值]]
-function spline(pts) {
-  return (u) => {
-    let i = 0; while (i < pts.length - 2 && u > pts[i + 1][0]) i++;
-    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-    const t = clamp((u - p1[0]) / (p2[0] - p1[0]), 0, 1), out = [];
-    for (let k = 1; k < p1.length; k++) {
-      const m1 = (p2[k] - p0[k]) / Math.max(1e-4, p2[0] - p0[0]) * (p2[0] - p1[0]), m2 = (p3[k] - p1[k]) / Math.max(1e-4, p3[0] - p1[0]) * (p2[0] - p1[0]);
-      const t2 = t * t, t3 = t2 * t;
-      out.push(Math.max(0.001, (2 * t3 - 3 * t2 + 1) * p1[k] + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2[k] + (t3 - t2) * m2));
-    }
-    return out;
-  };
-}
-const inb = (u, a, b) => u >= a && u <= b;
-
-/* 通用魚體。prof: [u, 背高, 腹高, 半寬] */
-function fish(o) {
-  const m = o.m || new Mesher(), Lb = o.body ?? 0.78, x0 = 0.5, P = spline(o.prof), seg = o.seg || 12, n = o.rings || 14;
-  let us = []; for (let i = 0; i <= n; i++) us.push(Math.pow(i / n, 1.25));
-  for (const s of o.stops || []) us.push(s - 0.004, s + 0.004);
-  us = us.filter((u) => u >= 0 && u <= 1).sort((a, b) => a - b);
-  const vert = o.vertical, k = o.wave ?? 0.085;
-  const W = (x) => { const u = clamp((x0 - x) / Lb, 0, 1.4), v = k * (0.10 + u * u); return vert ? [0, v, 0, 0] : [v, 0, 0, 0]; };
-  m.loft(us.map((u) => { const q = P(u); return { x: x0 - u * Lb, ht: q[0], hb: q[1], w: q[2], u, k: o.k ?? 1, y: o.arch ? o.arch(u) : 0 }; }), seg, (u, a, p, sy) => o.col(u, sy, p), (u, p) => W(p[0]));
-  const fc = o.finCol || o.col(0.5, 0, [0, 0, 0]);
-  for (const f of o.fins || []) m.fin(f.p, [0, 0, 0], [1, 0, 0], [0, 1, 0], f.c || fc, (p) => W(p[0]), f.s ?? 4);
-  if (o.tail) {
-    const c = o.tail.c || fc, xp = x0 - Lb + 0.03, pts = o.tail.p.map(([a, b]) => [xp - a, b]);
-    vert ? m.fin(pts.map((q) => [q[0], q[1]]), [0, 0, 0], [1, 0, 0], [0, 0, 1], c, (p) => W(p[0]), o.tail.s ?? 3)
-      : m.fin(pts, [0, 0, 0], [1, 0, 0], [0, 1, 0], c, (p) => W(p[0]), o.tail.s ?? 3);
-  }
-  if (o.pec) for (const s of [-1, 1]) {
-    const q = o.pec, [x, y, z] = q.at;
-    m.fin(q.p, [x, y, z * s], q.U ? [q.U[0], q.U[1], q.U[2] * s] : [-0.82, -0.22, 0.5 * s], q.V ? [q.V[0], q.V[1], q.V[2] * s] : [-0.1, 0.96, 0.15 * s], q.c || fc, (p, a) => [W(p[0])[0], q.flap === undefined ? a * 0.35 : a * q.flap, 0, 0], 3);
-  }
-  if (o.eye) m.eye(...o.eye, o.eyeOpt || {});
-  return m;
-}
-/* 機翼狀截面：path(t) 為中線，chord 半弦長，thick 半厚；c 弦方向預設 +x */
-function wing(m, path, chord, thick, n, col, anim, seg = 8) {
-  const b = m.count;
-  for (let i = 0; i <= n; i++) { const t = i / n, c = path(t), w = chord(t), h = thick(t); for (let s = 0; s < seg; s++) { const a = s / seg * TAU, p = [c[0] + Math.cos(a) * w, c[1] + Math.sin(a) * h, c[2]]; const q = col(t, Math.cos(a), Math.sin(a), p); m.vert(...p, q, anim(t, p)); } }
-  for (let i = 0; i < n; i++) for (let s = 0; s < seg; s++) { const a = b + i * seg + s, d = b + i * seg + (s + 1) % seg; m.idx.push(a, d, a + seg, d, d + seg, a + seg); }
-}
-const PEC = [[0, -0.035], [0.10, -0.055], [0.15, -0.01], [0.13, 0.04], [0.02, 0.03]];
-const FORK = (l, h, n = 0.35) => [[0, 0.03], [l * 0.55, h * 0.62], [l, h], [l * (1 - n), h * 0.32], [l * (1 - n * 1.35), 0], [l * (1 - n), -h * 0.32], [l, -h], [l * 0.55, -h * 0.62], [0, -0.03]];
-const ROUND = (l, h) => [[0, 0.04], [l * 0.45, h * 0.86], [l * 0.85, h * 0.9], [l, h * 0.35], [l, -h * 0.35], [l * 0.85, -h * 0.9], [l * 0.45, -h * 0.86], [0, -0.04]];
-const belly = (c, w, sy, a = 0.35) => mixc(c, w, sstep(0.15, -0.85, sy) * a);
+import { mixc, em, spline, inb, fish, wing, PEC, FORK, ROUND, belly, jelly, shark, ray, bird, mantaOf, A0, S } from './fauna.js';
+import { MORE } from './creatures-more.js';
 
 /* ===== 深海 ===== */
-function jelly(o) {
-  const m = new Mesher(), S = o.seg || 20, prof = o.prof || [[0, 0.30], [0.12, 0.29], [0.22, 0.25], [0.29, 0.17], [0.325, 0.07], [0.33, 0.01], [0.30, 0.0], [0.24, 0.10], [0.12, 0.17], [0.0, 0.19]];
-  const b = m.count;
-  prof.forEach(([r, y], j) => { for (let i = 0; i < S; i++) { const a = i / S * TAU, rr = r * (1 + (j === 5 || j === 4 ? 0.05 * Math.cos(a * (o.lobes || 8)) : 0)); m.vert(Math.cos(a) * rr, y, Math.sin(a) * rr, o.bell(j / (prof.length - 1), a, r / 0.33, y), [0, 0, clamp(r / 0.33, 0, 1), 0]); } });
-  for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < S; i++) { const a = b + j * S + i, c = b + j * S + (i + 1) % S; m.idx.push(a, c, a + S, c, c + S, a + S); }
-  for (let i = 0; i < (o.arms ?? 4); i++) {
-    const a = i / o.arms * TAU + 0.3, c = Math.cos(a), s = Math.sin(a), L = o.armL || 0.42, pts = [];
-    for (let j = 0; j <= 7; j++) { const t = j / 7; pts.push([c * (0.05 + 0.03 * Math.sin(t * 9 + i)), 0.17 - t * L, s * (0.05 + 0.03 * Math.cos(t * 8 + i))]); }
-    m.blade(pts, (t) => 0.038 * (1 - t * 0.75) * (1 + 0.4 * Math.sin(t * 24 + i)), [-s, 0, c], (t) => o.arm(t), (t) => [0, 0, 0.2 * (1 - t), t * 0.12]);
-  }
-  for (let i = 0; i < (o.tents ?? 14); i++) {
-    const a = i / o.tents * TAU, c = Math.cos(a), s = Math.sin(a), L = (o.tentL || 0.55) * (0.8 + 0.35 * Math.abs(Math.sin(i * 2.7))), pts = [];
-    for (let j = 0; j <= 6; j++) { const t = j / 6; pts.push([c * (0.31 - t * 0.10), 0.02 - t * L, s * (0.31 - t * 0.10)]); }
-    m.tube(pts, (t) => 0.0075 * (1 - t * 0.6), 4, (t) => o.tent(t), (t) => [0, 0, 1 - t * 0.6, t * 0.16]);
-  }
-  if (o.extra) o.extra(m);
-  return m;
-}
 const crystalJelly = () => jelly({
   bell: (t, a, r, y) => { const rib = Math.pow(Math.abs(Math.cos(a * 8)), 16); return em(mix3(mix3(hex('#e9fbff'), hex('#5f9cf0'), sstep(0.0, 0.9, r)), hex('#d8fff6'), r > 0.93 ? 0.9 : rib * 0.5), r > 0.93 ? 1.0 : 0.34 + rib * 0.2); },
   arms: 4, arm: (t) => em(mixc('#d6ecff', '#7fb6ff', t), 0.4), tents: 16, tent: (t) => em(mixc('#bff4ff', '#6aa4ff', t), 0.55),
@@ -130,18 +62,6 @@ function oarfish() {
   for (let i = 0; i < 6; i++) { const x = 0.47 - i * 0.014; m.tube([[x, 0.03, 0], [x - 0.02 - i * 0.004, 0.10, 0], [x - 0.06 - i * 0.01, 0.15 - i * 0.012, 0]], (t) => 0.004 + t * 0.003, 4, em('#ff5d6c', 0.3), (t, p) => wv(p[0])); }
   for (const s of [-1, 1]) m.tube([[0.42, -0.03, s * 0.01], [0.36, -0.10, s * 0.03], [0.25, -0.13, s * 0.04]], (t) => 0.0035 + (t > 0.8 ? 0.006 : 0), 4, em('#ff5d6c', 0.3), (t, p) => wv(p[0]));
   m.eye(0.468, 0.006, 0.013, 0.012);
-  return m;
-}
-function shark(o) {
-  const m = fish({
-    prof: o.prof || [[0, 0.02, 0.02, 0.025], [0.08, 0.06, 0.05, 0.065], [0.3, 0.105, 0.095, 0.095], [0.55, 0.085, 0.08, 0.07], [0.85, 0.032, 0.03, 0.028], [1, 0.02, 0.02, 0.014]], body: 0.84, rings: 18, seg: 14, wave: 0.075,
-    col: o.col, finCol: o.fin,
-    fins: [{ p: o.dorsal || [[0.10, 0.085], [0.02, 0.215], [-0.03, 0.20], [-0.05, 0.07]], c: o.dorsalCol }, { p: [[-0.20, 0.03], [-0.235, 0.075], [-0.26, 0.03]] }, { p: [[-0.17, -0.03], [-0.21, -0.075], [-0.235, -0.025]] }],
-    tail: { p: o.tailP || [[0, 0.02], [0.08, 0.12], [0.17, 0.24], [0.14, 0.09], [0.10, 0.0], [0.13, -0.10], [0.05, -0.05], [0, -0.02]], c: o.tailCol },
-    eye: o.eye || [0.40, 0.022, 0.066, 0.013], eyeOpt: { white: '#1a1c26' },
-  });
-  for (const s of [-1, 1]) wing(m, (t) => [0.17 - t * (o.pl ?? 0.14), -0.05 - t * 0.055, s * (0.07 + t * (o.ps ?? 0.20))], (t) => 0.055 * (1 - t * 0.78), () => 0.007, 5, (t, c, sn) => (o.pecCol ? o.pecCol(t, sn) : sn < 0 ? hex('#e8eef2') : typeof o.fin === 'string' ? hex(o.fin) : o.fin), (t) => [0.01, t * 0.05, 0, 0], 6);
-  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) m.blade([[0.245 - i * 0.018, 0.03, s * 0.098], [0.24 - i * 0.018, -0.035, s * 0.094]], () => 0.0028, [1, 0, 0], '#5a6470', () => [0.012, 0, 0, 0]);
   return m;
 }
 const megamouth = () => {
@@ -327,20 +247,7 @@ function nudibranch() {
   return m;
 }
 /* ===== 淺海 ===== */
-function ray(o) {
-  const m = new Mesher(), S = 0.62, N = 26;
-  const F = (a) => o.front(a), B = (a) => o.back(a);
-  wing(m, (t) => { const z = (t * 2 - 1) * S, a = Math.abs(t * 2 - 1); return [(F(a) + B(a)) / 2, o.lift ? o.lift(a) : 0, z]; }, (t) => { const a = Math.abs(t * 2 - 1); return Math.max(0.004, (F(a) - B(a)) / 2); }, (t) => { const a = Math.abs(t * 2 - 1); return lerp(o.th || 0.075, 0.006, Math.pow(a, 0.75)); }, N, (t, c, s, p) => (s < -0.15 ? hex(o.belly || '#f4f8fa') : o.col(Math.abs(t * 2 - 1), c, p)), (t) => { const a = Math.abs(t * 2 - 1); return [0, Math.pow(a, 1.7) * 0.22, 0, 0]; }, 16);
-  const tl = []; for (let i = 0; i <= 9; i++) { const t = i / 9; tl.push([B(0) + 0.03 - t * (o.tail || 0.5), 0.01 + t * 0.02, 0]); }
-  m.tube(tl, (t) => 0.013 * (1 - t * 0.8), 5, o.tailCol || '#2c3c54', (t) => [t * 0.05, 0, 0, t * 0.02]);
-  if (o.extra) o.extra(m);
-  return m;
-}
-const manta = () => ray({
-  front: (a) => lerp(0.24, -0.16, Math.pow(a, 1.35)), back: (a) => lerp(-0.22, -0.20, a) + 0.10 * Math.sin(a * Math.PI) * 0.9, th: 0.085, tail: 0.42,
-  col: (a, c, p) => { const sh = a > 0.16 && a < 0.55 && c > 0.05 + a * 0.5 && c < 0.72; return sh ? hex('#e4edf2') : mixc('#2c4460', '#42607e', a); },
-  extra: (m) => { for (const s of [-1, 1]) { m.tube([[0.21, 0.0, s * 0.085], [0.29, -0.01, s * 0.10], [0.365, -0.03, s * 0.075]], (t) => 0.030 * (1 - t * 0.5), 7, (t) => mixc('#2c4460', '#e4edf2', t * 0.5)); m.eye(0.215, 0.012, 0.125 * s, 0.020, { one: true }); } m.ball([0.225, -0.012, 0], [0.028, 0.028, 0.085], '#182434', { ws: 10, hs: 5 }); },
-});
+const manta = () => mantaOf();
 const eagleRay = () => ray({
   front: (a) => lerp(0.16, -0.20, Math.pow(a, 1.15)), back: (a) => lerp(-0.18, -0.225, a) + 0.05 * Math.sin(a * Math.PI), th: 0.08, tail: 0.85,
   col: (a) => mixc('#3a5470', '#54748f', a),
@@ -438,17 +345,6 @@ const flyingFish = () => {
   return m;
 };
 /* ===== 天空 ===== */
-function bird(o) {
-  const m = new Mesher();
-  m.loft((o.bodyR || [[0.42, 0.012], [0.34, 0.052], [0.22, 0.072], [0.02, 0.088], [-0.18, 0.062], [-0.34, 0.022]]).map(([x, r]) => ({ x, h: r, w: r, y: x > 0.25 ? 0.025 : 0 })), 11, (u, a, p, sy) => o.body(u, sy, p));
-  for (const s of [-1, 1]) wing(m, (t) => [0.06 + Math.sin(t * Math.PI * 0.9) * 0.10 - t * t * (o.sweep ?? 0.24), 0.045 + Math.sin(t * 2.2) * 0.045, s * (0.05 + t * (o.span || 0.72))], (t) => (o.chord || 0.115) * Math.pow(1 - t, 0.55) + 0.006, (t) => 0.014 * (1 - t) + 0.003, 10, (t, c, sn) => o.wing(t, c, sn), (t) => [0, Math.pow(t, 1.25) * 0.42, 0, 0], 8);
-  m.fin(o.tail || [[0, -0.04], [0.16, -0.085], [0.19, 0], [0.16, 0.085], [0, 0.04]], [-0.28, 0.005, 0], [-1, 0.05, 0], [0, 0, 1], o.tailCol || '#ffffff', () => A0, 2);
-  m.tube(o.beak || [[0.40, 0.025, 0], [0.46, 0.022, 0], [0.505, 0.008, 0]], (t) => (o.beakR || 0.017) * (1 - t * 0.75), 6, o.beakCol || '#ffbf3a');
-  m.eye(0.365, 0.045, 0.040, 0.012, { white: '#1a1a22' });
-  if (o.extra) o.extra(m);
-  return m;
-}
-const A0 = [0, 0, 0, 0];
 const gull = () => bird({ body: () => hex('#fdfdfb'), wing: (t, c, s) => (t > 0.80 ? hex('#26282e') : s < 0 ? hex('#f3f5f6') : mixc('#8f9eae', '#a9b6c4', c)), tailCol: (a) => (a > 0.11 ? hex('#26282e') : hex('#ffffff')) });
 const frigate = () => bird({ span: 0.92, chord: 0.10, sweep: 0.34, body: (u, sy) => (u < 0.35 && sy < -0.1 ? hex('#ff4a3f') : hex('#22242e')), wing: (t, c, s) => (s < 0 && t < 0.16 ? hex('#f0f0f0') : mixc('#1c1e28', '#3a4052', t)), tail: [[0, -0.03], [0.30, -0.12], [0.12, 0], [0.30, 0.12], [0, 0.03]], tailCol: '#1c1e28', beak: [[0.40, 0.025, 0], [0.52, 0.022, 0], [0.555, -0.015, 0]], beakCol: '#cfd4dc' });
 const crestedTern = () => bird({ span: 0.74, chord: 0.095, sweep: 0.32, body: (u, sy) => (u < 0.30 && sy > 0.25 ? hex('#17181e') : hex('#ffffff')), wing: (t, c, s) => (s < 0 ? hex('#ffffff') : mixc('#d3dce6', '#aab6c4', t)), tail: [[0, -0.03], [0.24, -0.10], [0.11, 0], [0.24, 0.10], [0, 0.03]], beakCol: (t) => (t > 0.65 ? hex('#1a1a20') : hex('#ffa52e')), extra: (m) => { for (let i = 0; i < 4; i++) m.tube([[0.30 - i * 0.012, 0.075, (i - 1.5) * 0.012], [0.23 - i * 0.012, 0.115, (i - 1.5) * 0.02]], (t) => 0.009 * (1 - t * 0.7), 4, '#17181e'); } });
@@ -473,8 +369,7 @@ function starWhale() {
 
 /* ===== 圖鑑 =====
  zone: 出沒分區；a: 海拔範圍；r: 稀有度 1..3；w: 權重；s: 體型；move: 行為；n: 群聚數 */
-const S = (id, zone, name, sci, a, r, w, s, move, g, fact, o = {}) => ({ id, zone, name, sci, a, r, w, s, move, g, fact, ...o });
-export const SPECIES = [
+const FIRST = [
   S('cjelly', 'deep', '水晶水母', 'Aequorea victoria', [2, 56], 1, 10, 0.62, 'drift', crystalJelly, '綠色螢光蛋白（GFP）最早就是從牠身上純化出來的。', { n: [1, 3], glow: ['#7fd4ff', 0.55] }),
   S('lantern', 'deep', '燈籠魚', 'Myctophidae', [0, 48], 1, 8, 0.24, 'school', lantern, '白天躲在深海，入夜成群上浮覓食，是地球上規模最大的動物遷徙之一。', { n: [5, 10], v: 0.55 }),
   S('hatchet', 'deep', '銀斧魚', 'Argyropelecus', [6, 46], 1, 6, 0.27, 'school', hatchet, '腹部會發光，抵銷自己的影子，讓下方的掠食者看不見。', { n: [4, 8], v: 0.4 }),
@@ -525,4 +420,7 @@ export const SPECIES = [
   S('sjelly', 'space', '星塵水母', '幻想生物', [292, 9999], 2, 8, 0.75, 'drift', starJelly, '只在三百層以上出沒，據說以星光為食。', { n: [1, 3], glow: ['#e0b8ff', 0.7], fantasy: true }),
   S('swhale', 'space', '星圖鯨', '幻想生物', [304, 9999], 3, 5, 2.0, 'cruise', starWhale, '背上的光點連起來，就是牠游過的航線。', { v: 0.35, glow: ['#a89cff', 0.35], fantasy: true }),
 ];
+// 圖鑑順序：依分區、再依稀有度
+const ZO = ['deep', 'coral', 'sun', 'tide', 'sky', 'space'];
+export const SPECIES = [...FIRST, ...MORE].sort((p, q) => ZO.indexOf(p.zone) - ZO.indexOf(q.zone) || p.r - q.r);
 export const SPECIES_BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));

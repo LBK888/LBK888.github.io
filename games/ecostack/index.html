@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="單指點擊，把海一層一層疊起來。從深海、珊瑚礁、淺海、潮間帶一路疊到天空與外太空，收集 44 種生物。">
+<meta name="description" content="單指點擊，把海一層一層疊起來。從深海、珊瑚礁、淺海、潮間帶一路疊到天空與外太空，收集 99 種生物。">
 <title>疊海 EcoStack</title>
 <link rel="icon" href="thumb.webp" type="image/webp">
 <link rel="preload" href="fonts/huninn-subset.woff2" as="font" type="font/woff2" crossorigin>
@@ -46,10 +46,18 @@
   </footer>
 </section>
 
+<section id="gaze" class="layer" aria-label="觀賞水族箱">
+  <div class="gz-top"><p><b id="gzN">0</b>層</p><span id="gzZ"></span></div>
+  <div class="gz-rail" id="gzRail" data-ui role="slider" aria-label="高度" aria-valuemin="0" aria-orientation="vertical"><i></i><em></em></div>
+  <button class="gz-back" id="gzBack" data-ui>成績</button>
+  <button class="gz-cam" id="gzShot" data-ui aria-label="截圖整座水族箱"></button>
+</section>
+
 <section id="over" class="sheet" data-panel></section>
 <section id="book" class="full" data-panel data-ui></section>
 <section id="look" class="full" data-panel data-ui></section>
 <section id="pause" class="modal" data-panel data-ui></section>
+<section id="shot" class="full" data-panel data-ui></section>
 
 <noscript>這個遊戲需要 JavaScript 與 WebGL2。</noscript>
 <div id="fail" hidden>這個瀏覽器無法啟動 3D 畫面。請更新瀏覽器，或換一台支援 WebGL2 的裝置。</div>
