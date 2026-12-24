@@ -301,6 +301,30 @@
           "updated": "2026-11-07"
         },
         {
+          "id": "games/ecostack",
+          "slug": "ecostack",
+          "href": "games/ecostack/",
+          "title": {
+            "en": "EcoStack",
+            "zh": "疊海 EcoStack"
+          },
+          "description": {
+            "en": "Stack glass tanks with one tap and grow a living ocean, from deep-sea glow to coral reef, tide pools, sky and space. 44 creatures to discover, plus a 60-second mode.",
+            "zh": "單指點擊，把海一層一層疊起來：從深海、珊瑚礁、淺海、潮間帶一路疊到天空與外太空。收集 44 種生物，另有 60 秒模式。"
+          },
+          "needs": {
+            "en": "Best on a phone",
+            "zh": "建議用手機"
+          },
+          "lang": "zh",
+          "cover": "games/ecostack/cover.webp",
+          "thumb": "games/ecostack/thumb.webp",
+          "pages": [],
+          "order": 8,
+          "added": "2026-12-25",
+          "updated": "2026-12-25"
+        },
+        {
           "id": "games/445",
           "slug": "445",
           "href": "games/445/",
