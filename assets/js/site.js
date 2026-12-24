@@ -65,6 +65,8 @@
     lang = next;
     root.dataset.lang = next;
     root.lang = next === 'zh' ? 'zh-Hant' : 'en';
+    var vision = document.getElementById('vision-ui');
+    if (vision) vision.href = vision.querySelector('img').src = 'assets/img/research/zvision-lab-' + next + '.png';
     if (save) { try { localStorage.setItem('bklab-lang', next); } catch (e) {} }
     var btn = document.querySelector('.lang-toggle');
     if (btn) { btn.textContent = t('toggle'); btn.setAttribute('aria-label', t('toggleLabel')); }

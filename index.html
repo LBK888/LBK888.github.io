@@ -28,6 +28,7 @@
 <script src="assets/js/field.js" defer></script>
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/somite-clock.js" defer></script>
+<script src="assets/js/research.js" defer></script>
 </head>
 <body>
 
@@ -185,62 +186,117 @@
         </div>
       </article>
 
-      <article class="folder" data-tone="paper" style="--i:1">
+      <article class="folder research-demo" id="tissue-patterning" data-tone="paper" style="--i:1">
         <div class="folder-tabs"><h3 class="folder-tab"><span lang="en">Tissue patterning</span><span lang="zh-Hant">組織圖樣</span></h3></div>
         <div class="folder-body">
           <p class="folder-cat"><span lang="en">Spatial statistics · lateral inhibition</span><span lang="zh-Hant">空間統計 · 側向抑制</span></p>
-          <figure class="folder-pic">
-            <img class="stained" src="research/cell-distribution/cover.webp" width="960" height="600" loading="lazy" decoding="async"
-                 alt="The Cell Distribution Analyzer: a photographed hex-grid sample with the grid aligned over it" data-alt-en="The Cell Distribution Analyzer: a photographed hex-grid sample with the grid aligned over it" data-alt-zh="細胞分布分析器：蜂巢格樣本照片與對齊的格線">
-            <figcaption><span lang="en">The Cell Distribution Analyzer, one of the tools below.</span><span lang="zh-Hant">細胞分布分析器，收錄在下方工具中。</span></figcaption>
-          </figure>
+          <div class="folder-pic pattern-examples">
+            <figure>
+              <a class="research-zoom" href="assets/img/research/point-pattern-studio.png" target="_blank" rel="noopener">
+                <img class="stained" src="assets/img/research/point-pattern-studio.png" width="1350" height="405" loading="lazy" decoding="async"
+                     alt="Five patterns of 180 dots, from tightly clustered to regularly spaced." data-alt-en="Five patterns of 180 dots, from tightly clustered to regularly spaced." data-alt-zh="五組各有 180 個點的圖樣，從明顯群聚到規則排列。">
+              </a>
+              <figcaption><span lang="en">Point Pattern Studio · 180 dots in each pattern. Click to enlarge.</span><span lang="zh-Hant">Point Pattern Studio · 每張圖都有 180 個點。點圖可放大。</span></figcaption>
+            </figure>
+            <div class="pattern-test" hidden>
+              <div class="pattern-pair">
+                <button type="button"><img class="stained" width="800" height="800" alt=""><span>A</span></button>
+                <button type="button"><img class="stained" width="800" height="800" alt=""><span>B</span></button>
+              </div>
+              <div class="pattern-prompt">
+                <small id="pattern-round"></small>
+                <h4><span lang="en">Which looks more random?</span><span lang="zh-Hant">哪一張看起來更隨機？</span></h4>
+                <p id="pattern-feedback" aria-live="polite"></p>
+                <button type="button" class="btn btn-small" id="pattern-next" hidden></button>
+              </div>
+            </div>
+          </div>
           <div class="folder-text">
-            <p><span lang="en">Is a scatter of cells clustered, random or evenly spaced? In zebrafish skin, ionocyte progenitors are spaced apart by Delta–Notch lateral inhibition. We build the tools that answer the question with Ripley's K and L(r), and generate reference patterns to test against.</span><span lang="zh-Hant">一群細胞是聚集、隨機，還是均勻分布？斑馬魚皮膚中的離子細胞前驅細胞，靠 Delta–Notch 側向抑制彼此拉開距離。我們開發以 Ripley's K 與 L(r) 回答這個問題的工具，也產生可供比對的參考圖樣。</span></p>
+            <p><span lang="en">Random dots can form little clusters. Even spacing can fool us into seeing randomness. Point Pattern Studio uses Ripley's L(r) to score patterns from −1 (clustered) to +1 (regular). Scores near zero are closer to random.</span><span lang="zh-Hant">隨機散布的點也會碰巧聚在一起，肉眼卻容易把間距均勻當成隨機。Point Pattern Studio 用 Ripley's L(r) 為圖樣評分，從 −1（群聚）到 +1（規則），越接近 0 越像隨機分布。</span></p>
+            <p><span lang="en">We use these comparisons to study how Delta–Notch signalling spaces ionocyte progenitors apart in zebrafish skin.</span><span lang="zh-Hant">我們用這些圖樣作對照，研究 Delta–Notch 訊號如何讓斑馬魚皮膚的離子細胞前驅細胞彼此間隔。</span></p>
             <ul class="folder-links">
+              <li><a href="https://github.com/LBK888/point_pattern_studio">Point Pattern Studio</a></li>
               <li><a href="https://doi.org/10.1371/journal.pgen.1008058">PLoS Genetics 2019</a></li>
               <li><a href="https://github.com/LBK888/spatial_pattern_analyzer">spatial_pattern_analyzer</a></li>
-              <li><a href="https://github.com/LBK888/point_pattern_studio">point_pattern_studio</a></li>
               <li><a href="research/cell-distribution/"><span lang="en">Cell Distribution Analyzer</span><span lang="zh-Hant">細胞分布分析器</span></a></li>
             </ul>
           </div>
         </div>
       </article>
 
-      <article class="folder" data-tone="dab" style="--i:2">
+      <article class="folder research-demo" id="cell-fate" data-tone="dab" style="--i:2">
         <div class="folder-tabs"><h3 class="folder-tab"><span lang="en">Cell fate</span><span lang="zh-Hant">細胞命運</span></h3></div>
         <div class="folder-body">
-          <p class="folder-cat"><span lang="en">Cellular automata · cell shape models</span><span lang="zh-Hant">細胞自動機 · 細胞形狀模型</span></p>
-          <figure class="folder-pic">
-            <img class="stained" src="teaching/multicell-automata/cover.webp" width="960" height="600" loading="lazy" decoding="async"
-                 alt="The Multicellular Automata arena, with one group's cells spreading across the grid" data-alt-en="The Multicellular Automata arena, with one group's cells spreading across the grid" data-alt-zh="多物種細胞自動機的競技場，一組細胞在格子上擴散">
-            <figcaption><span lang="en">An arena in Multicellular Automata, built for Computer 101.</span><span lang="zh-Hant">多物種細胞自動機的競技場，為計算機概論課程而做。</span></figcaption>
-          </figure>
+          <p class="folder-cat"><span lang="en">Voronoi cells · gene regulatory circuits</span><span lang="zh-Hant">Voronoi 細胞 · 基因調控迴路</span></p>
+          <div class="folder-pic voronoi-figures">
+            <figure>
+              <a class="research-zoom" href="assets/img/research/voronoi-fig2.png" target="_blank" rel="noopener">
+                <img class="stained" src="assets/img/research/voronoi-fig2.png" width="2586" height="825" loading="lazy" decoding="async"
+                     alt="Seven simulations, including a noisy oscillator, stripes, ionocyte-like cells and cardiac pulses." data-alt-en="Seven simulations, including a noisy oscillator, stripes, ionocyte-like cells and cardiac pulses." data-alt-zh="七種模擬結果，包含帶雜訊的振盪器、條紋、類離子細胞圖樣和心臟脈衝。">
+              </a>
+              <figcaption><span lang="en">Fig. 2 · Seven simulations in Voronoi Cell ODE. Click either figure to enlarge.</span><span lang="zh-Hant">圖二 · Voronoi Cell ODE 的七種模擬結果。點任一張圖可放大。</span></figcaption>
+            </figure>
+            <figure>
+              <a class="research-zoom" href="assets/img/research/voronoi-fig1.png" target="_blank" rel="noopener">
+                <img class="stained" src="assets/img/research/voronoi-fig1.png" width="2050" height="1392" loading="lazy" decoding="async"
+                     alt="Voronoi Cell ODE interface with tissue layout, cell movement, equations and experiment settings." data-alt-en="Voronoi Cell ODE interface with tissue layout, cell movement, equations and experiment settings." data-alt-zh="Voronoi Cell ODE 操作介面，顯示組織排列、細胞移動、方程式與實驗設定。">
+              </a>
+              <figcaption><span lang="en">Fig. 1 · Set the cell layout, define the equations for each cell and vary parameters across runs.</span><span lang="zh-Hant">圖一 · 設定細胞排列、定義細胞內的方程式，並在不同模擬中改變參數。</span></figcaption>
+            </figure>
+          </div>
           <div class="folder-text">
-            <p><span lang="en">Simple rules between neighbours can decide what each cell becomes. Our multi-species cellular automata let students write those rules and pit them against each other to see which patterns survive; Voronoi Cell ODE couples cell shapes to small gene circuits.</span><span lang="zh-Hant">相鄰細胞之間的簡單規則，就能決定每顆細胞的命運。多物種細胞自動機讓學生自己寫規則、彼此對戰，看哪種圖樣能存活；Voronoi Cell ODE 則把細胞形狀與小型基因迴路連在一起。</span></p>
+            <p><span lang="en">How do neighbouring cells take on different identities? In Voronoi Cell ODE, each polygon represents a cell. Its edges tell us which neighbours it can signal to, and equations describe how its internal state changes over time.</span><span lang="zh-Hant">相鄰的細胞如何走向不同的命運？在 Voronoi Cell ODE 裡，每個多邊形代表一個細胞，共用的邊決定它能和哪些鄰居傳遞訊號，細胞內部狀態則由微分方程式描述。</span></p>
+            <p><span lang="en">Compare the stripes in Fig. 2B with the scattered ionocyte-like cells in Fig. 2C. How does changing the signalling rules change the tissue pattern?</span><span lang="zh-Hant">比較圖二 B 的條紋和圖二 C 散布的類離子細胞。改變細胞之間傳遞訊號的規則，組織圖樣會怎麼變？</span></p>
             <ul class="folder-links">
+              <li><a href="https://github.com/LBK888/Voronoi_Cell_ODE">Voronoi Cell ODE</a></li>
               <li><a href="https://github.com/LBK888/Multicellular-Automata">Multicellular-Automata</a></li>
-              <li><a href="https://github.com/LBK888/Voronoi_Cell_ODE">Voronoi_Cell_ODE</a></li>
               <li><a href="teaching/multicell-automata/"><span lang="en">Play the arena</span><span lang="zh-Hant">進入競技場</span></a></li>
             </ul>
           </div>
         </div>
       </article>
 
-      <article class="folder" data-tone="paper" style="--i:3">
+      <article class="folder research-demo" id="machine-vision" data-tone="paper" style="--i:3">
         <div class="folder-tabs"><h3 class="folder-tab"><span lang="en">Machine vision</span><span lang="zh-Hant">機器視覺</span></h3></div>
         <div class="folder-body">
-          <p class="folder-cat"><span lang="en">YOLO models · zebrafish larvae</span><span lang="zh-Hant">YOLO 模型 · 斑馬魚幼魚</span></p>
-          <figure class="folder-pic">
-            <video class="stained" autoplay muted loop playsinline preload="metadata" width="642" height="480" poster="assets/img/zebrafish-heartbeat-poster.webp" aria-label="A zebrafish larva seen from the side, its heart beating">
-              <source src="assets/img/zebrafish-heartbeat.webm" type="video/webm">
-              <source src="assets/img/zebrafish-heartbeat.mp4" type="video/mp4">
-            </video>
-            <figcaption><span lang="en">A zebrafish larva's heart beating, the kind of clip the Heart Rate Analyzer reads.</span><span lang="zh-Hant">斑馬魚幼魚跳動的心臟，正是心跳影像分析器處理的影片。</span></figcaption>
-          </figure>
+          <p class="folder-cat"><span lang="en">zVision · zebrafish detection and tracking</span><span lang="zh-Hant">zVision · 斑馬魚偵測與追蹤</span></p>
+          <div class="folder-pic vision-media">
+            <figure>
+              <video class="stained" controls muted loop playsinline preload="metadata" width="332" height="334" aria-labelledby="tracking-caption">
+                <source src="assets/img/research/analysis_0000.mp4" type="video/mp4">
+              </video>
+              <figcaption id="tracking-caption"><span lang="en">Three fish in one well. Each number identifies a fish, and the line traces its recent path.</span><span lang="zh-Hant">同一孔中的三尾魚。編號代表個體，線條標出牠最近游過的路徑。</span></figcaption>
+            </figure>
+            <div class="vision-stills">
+              <figure>
+                <a class="research-zoom" href="assets/img/research/zvision-widecam.png" target="_blank" rel="noopener">
+                  <img class="stained" src="assets/img/research/zvision-widecam.png" width="969" height="658" loading="lazy" decoding="async"
+                       alt="Overhead view of six wells with detected larvae and their tracks." data-alt-en="Overhead view of six wells with detected larvae and their tracks." data-alt-zh="由上方拍攝的六孔盤，標示幼魚及游動軌跡。">
+                </a>
+                <figcaption>zVision-widecam · <span lang="en">Larvae</span><span lang="zh-Hant">幼魚</span></figcaption>
+              </figure>
+              <figure>
+                <a class="research-zoom" href="assets/img/research/zvision-adultsys.png" target="_blank" rel="noopener">
+                  <img class="stained" src="assets/img/research/zvision-adultsys.png" width="958" height="586" loading="lazy" decoding="async"
+                       alt="zVision detects adult zebrafish in tanks on a Raspberry Pi 4." data-alt-en="zVision detects adult zebrafish in tanks on a Raspberry Pi 4." data-alt-zh="在 Raspberry Pi 4 上偵測魚缸中的成魚。">
+                </a>
+                <figcaption>zVision-adultsys · <span lang="en">Adults</span><span lang="zh-Hant">成魚</span></figcaption>
+              </figure>
+              <figure>
+                <a class="research-zoom" href="assets/img/research/zvision-lab-en.png" target="_blank" rel="noopener" id="vision-ui">
+                  <img class="stained" src="assets/img/research/zvision-lab-en.png" width="1520" height="940" loading="lazy" decoding="async"
+                       alt="zVision Lab tracking interface with a simulated six-well plate." data-alt-en="zVision Lab tracking interface with a simulated six-well plate." data-alt-zh="zVision Lab 追蹤介面，顯示模擬六孔盤。">
+                </a>
+                <figcaption>zVision Lab · <span lang="en">Simulated plate</span><span lang="zh-Hant">模擬孔盤</span></figcaption>
+              </figure>
+            </div>
+          </div>
           <div class="folder-text">
-            <p><span lang="en">We train detection models on our own zebrafish images: zVision for the fish room, TrackBox for imaging six- and seven-day-old larvae, and browser tools that read a heart rate from a video. The models are exported to run on a phone, with no server.</span><span lang="zh-Hant">我們用自己的斑馬魚影像訓練偵測模型：zVision 用於魚房，TrackBox 用於拍攝 6～7 天大的幼魚，還有能從影片讀出心率的網頁工具。模型都匯出成可在手機上直接執行的格式，不需要伺服器。</span></p>
+            <p><span lang="en">When two fish swim past each other, which one is which? Our zVision models detect zebrafish in overhead views, under a stereomicroscope and in adult fish tanks.</span><span lang="zh-Hant">兩尾魚交錯游過後，怎麼分辨誰是誰？我們訓練的 zVision 模型能在俯拍影像、實體顯微鏡下和成魚水槽中偵測斑馬魚。</span></p>
+            <p><span lang="en">zVision Lab combines position and appearance to follow each fish across frames. Record from a USB camera or load a video, then check and correct the tracks on screen.</span><span lang="zh-Hant">zVision Lab 結合位置與外觀，逐格追蹤每一尾魚。可以用 USB 相機錄影或匯入影片，再直接對照畫面檢查與修正軌跡。</span></p>
             <ul class="folder-links">
               <li><a href="https://github.com/LBK888/zVision">zVision</a></li>
+              <li><a href="https://github.com/LBK888/zVision/tree/main/uvc_cam_pack">zVision Lab (uvc_cam_pack)</a></li>
               <li><a href="https://github.com/LBK888/TrackBox">TrackBox</a></li>
               <li><a href="tools/heart-rate/"><span lang="en">Heart Rate Analyzer</span><span lang="zh-Hant">心跳影像分析器</span></a></li>
               <li><a href="tools/yolo-detect/">YOLO Detect</a></li>

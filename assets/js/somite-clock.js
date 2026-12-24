@@ -276,11 +276,7 @@ cv.onpointermove = e => { if (cv.hasPointerCapture(e.pointerId)) disturb(e); };
 for (let i = 0; i < 34; i++) map.append(document.createElement('i'));
 reset(190); // Begin with both travelling waves and formed somites in view.
 new ResizeObserver(size).observe(cv);
-new ResizeObserver(([entry]) => {
-  const height = entry.contentRect.height;
-  folder.style.setProperty('--clock-height', height + 'px');
-  fitFolder();
-}).observe(folder);
+new ResizeObserver(checkVisibility).observe(folder);
 new MutationObserver(controls).observe(root, { attributes: true, attributeFilter: ['data-lang'] });
 document.fonts.ready.then(draw);
 
@@ -295,11 +291,6 @@ function checkVisibility() {
   }
 }
 addEventListener('scroll', checkVisibility, { passive: true });
-function fitFolder() {
-  const min = parseFloat(getComputedStyle(folder).minHeight);
-  folder.classList.toggle('is-tall', min > 0 && folder.offsetHeight > Math.ceil(min));
-  checkVisibility();
-}
-addEventListener('resize', fitFolder);
+addEventListener('resize', checkVisibility);
 checkVisibility();
 })();
