@@ -190,28 +190,12 @@
         <div class="folder-tabs"><h3 class="folder-tab"><span lang="en">Tissue patterning</span><span lang="zh-Hant">組織圖樣</span></h3></div>
         <div class="folder-body">
           <p class="folder-cat"><span lang="en">Spatial statistics · lateral inhibition</span><span lang="zh-Hant">空間統計 · 側向抑制</span></p>
-          <div class="folder-pic pattern-examples">
+          <div class="folder-text folder-pic">
             <figure>
-              <a class="research-zoom" href="assets/img/research/point-pattern-studio.png" target="_blank" rel="noopener">
-                <img class="stained" src="assets/img/research/point-pattern-studio.png" width="1350" height="405" loading="lazy" decoding="async"
-                     alt="Five patterns of 180 dots, from tightly clustered to regularly spaced." data-alt-en="Five patterns of 180 dots, from tightly clustered to regularly spaced." data-alt-zh="五組各有 180 個點的圖樣，從明顯群聚到規則排列。">
-              </a>
-              <figcaption><span lang="en">Point Pattern Studio · 180 dots in each pattern. Click to enlarge.</span><span lang="zh-Hant">Point Pattern Studio · 每張圖都有 180 個點。點圖可放大。</span></figcaption>
+              <img class="stained" src="assets/img/research/point-pattern-studio.png" width="1350" height="405" loading="lazy" decoding="async"
+                   alt="Five patterns of 180 dots, from tightly clustered to regularly spaced." data-alt-en="Five patterns of 180 dots, from tightly clustered to regularly spaced." data-alt-zh="五組各有 180 個點的圖樣，從明顯群聚到規則排列。">
+              <figcaption><span lang="en">Point Pattern Studio · 180 dots in each pattern.</span><span lang="zh-Hant">Point Pattern Studio · 每張圖都有 180 個點。</span></figcaption>
             </figure>
-            <div class="pattern-test" hidden>
-              <div class="pattern-pair">
-                <button type="button"><img class="stained" width="800" height="800" alt=""><span>A</span></button>
-                <button type="button"><img class="stained" width="800" height="800" alt=""><span>B</span></button>
-              </div>
-              <div class="pattern-prompt">
-                <small id="pattern-round"></small>
-                <h4><span lang="en">Which looks more random?</span><span lang="zh-Hant">哪一張看起來更隨機？</span></h4>
-                <p id="pattern-feedback" aria-live="polite"></p>
-                <button type="button" class="btn btn-small" id="pattern-next" hidden></button>
-              </div>
-            </div>
-          </div>
-          <div class="folder-text">
             <p><span lang="en">Random dots can form little clusters. Even spacing can fool us into seeing randomness. Point Pattern Studio uses Ripley's L(r) to score patterns from −1 (clustered) to +1 (regular). Scores near zero are closer to random.</span><span lang="zh-Hant">隨機散布的點也會碰巧聚在一起，肉眼卻容易把間距均勻當成隨機。Point Pattern Studio 用 Ripley's L(r) 為圖樣評分，從 −1（群聚）到 +1（規則），越接近 0 越像隨機分布。</span></p>
             <p><span lang="en">We use these comparisons to study how Delta–Notch signalling spaces ionocyte progenitors apart in zebrafish skin.</span><span lang="zh-Hant">我們用這些圖樣作對照，研究 Delta–Notch 訊號如何讓斑馬魚皮膚的離子細胞前驅細胞彼此間隔。</span></p>
             <ul class="folder-links">
@@ -221,6 +205,18 @@
               <li><a href="research/cell-distribution/"><span lang="en">Cell Distribution Analyzer</span><span lang="zh-Hant">細胞分布分析器</span></a></li>
             </ul>
           </div>
+          <div class="pattern-test folder-pic research-side" hidden>
+            <div class="pattern-pair">
+              <button type="button"><img class="stained" width="800" height="800" alt=""><span>A</span></button>
+              <button type="button"><img class="stained" width="800" height="800" alt=""><span>B</span></button>
+            </div>
+            <div class="pattern-prompt">
+              <small id="pattern-round"></small>
+              <h4><span lang="en">Which looks more random?</span><span lang="zh-Hant">哪一張看起來更隨機？</span></h4>
+              <p id="pattern-feedback" aria-live="polite"></p>
+              <button type="button" class="btn btn-small" id="pattern-next" hidden></button>
+            </div>
+          </div>
         </div>
       </article>
 
@@ -228,23 +224,13 @@
         <div class="folder-tabs"><h3 class="folder-tab"><span lang="en">Cell fate</span><span lang="zh-Hant">細胞命運</span></h3></div>
         <div class="folder-body">
           <p class="folder-cat"><span lang="en">Voronoi cells · gene regulatory circuits</span><span lang="zh-Hant">Voronoi 細胞 · 基因調控迴路</span></p>
-          <div class="folder-pic voronoi-figures">
+          <div class="folder-text folder-pic">
             <figure>
-              <a class="research-zoom" href="assets/img/research/voronoi-fig2.png" target="_blank" rel="noopener">
-                <img class="stained" src="assets/img/research/voronoi-fig2.png" width="2586" height="825" loading="lazy" decoding="async"
-                     alt="Seven simulations, including a noisy oscillator, stripes, ionocyte-like cells and cardiac pulses." data-alt-en="Seven simulations, including a noisy oscillator, stripes, ionocyte-like cells and cardiac pulses." data-alt-zh="七種模擬結果，包含帶雜訊的振盪器、條紋、類離子細胞圖樣和心臟脈衝。">
-              </a>
-              <figcaption><span lang="en">Fig. 2 · Seven simulations in Voronoi Cell ODE. Click either figure to enlarge.</span><span lang="zh-Hant">圖二 · Voronoi Cell ODE 的七種模擬結果。點任一張圖可放大。</span></figcaption>
+              <img class="stained simulations" src="assets/img/research/voronoi-fig2.png" width="2586" height="825" loading="lazy" decoding="async"
+                   alt="Seven simulations, including a noisy oscillator, stripes, ionocyte-like cells and cardiac pulses." data-alt-en="Seven simulations, including a noisy oscillator, stripes, ionocyte-like cells and cardiac pulses." data-alt-zh="七種模擬結果，包含帶雜訊的振盪器、條紋、類離子細胞圖樣和心臟脈衝。">
+              <img class="stained simulations" src="assets/img/research/voronoi-fig2.png" width="2586" height="825" loading="lazy" decoding="async" alt="">
+              <figcaption><span lang="en">Fig. 2 · Seven simulations in Voronoi Cell ODE.</span><span lang="zh-Hant">圖二 · Voronoi Cell ODE 的七種模擬結果。</span></figcaption>
             </figure>
-            <figure>
-              <a class="research-zoom" href="assets/img/research/voronoi-fig1.png" target="_blank" rel="noopener">
-                <img class="stained" src="assets/img/research/voronoi-fig1.png" width="2050" height="1392" loading="lazy" decoding="async"
-                     alt="Voronoi Cell ODE interface with tissue layout, cell movement, equations and experiment settings." data-alt-en="Voronoi Cell ODE interface with tissue layout, cell movement, equations and experiment settings." data-alt-zh="Voronoi Cell ODE 操作介面，顯示組織排列、細胞移動、方程式與實驗設定。">
-              </a>
-              <figcaption><span lang="en">Fig. 1 · Set the cell layout, define the equations for each cell and vary parameters across runs.</span><span lang="zh-Hant">圖一 · 設定細胞排列、定義細胞內的方程式，並在不同模擬中改變參數。</span></figcaption>
-            </figure>
-          </div>
-          <div class="folder-text">
             <p><span lang="en">How do neighbouring cells take on different identities? In Voronoi Cell ODE, each polygon represents a cell. Its edges tell us which neighbours it can signal to, and equations describe how its internal state changes over time.</span><span lang="zh-Hant">相鄰的細胞如何走向不同的命運？在 Voronoi Cell ODE 裡，每個多邊形代表一個細胞，共用的邊決定它能和哪些鄰居傳遞訊號，細胞內部狀態則由微分方程式描述。</span></p>
             <p><span lang="en">Compare the stripes in Fig. 2B with the scattered ionocyte-like cells in Fig. 2C. How does changing the signalling rules change the tissue pattern?</span><span lang="zh-Hant">比較圖二 B 的條紋和圖二 C 散布的類離子細胞。改變細胞之間傳遞訊號的規則，組織圖樣會怎麼變？</span></p>
             <ul class="folder-links">
@@ -253,6 +239,11 @@
               <li><a href="teaching/multicell-automata/"><span lang="en">Play the arena</span><span lang="zh-Hant">進入競技場</span></a></li>
             </ul>
           </div>
+          <figure class="folder-pic research-side">
+            <img class="stained" src="assets/img/research/voronoi-fig1.png" width="2050" height="1392" loading="lazy" decoding="async"
+                 alt="Voronoi Cell ODE interface with tissue layout, cell movement, equations and experiment settings." data-alt-en="Voronoi Cell ODE interface with tissue layout, cell movement, equations and experiment settings." data-alt-zh="Voronoi Cell ODE 操作介面，顯示組織排列、細胞移動、方程式與實驗設定。">
+            <figcaption><span lang="en">Fig. 1 · Set the cell layout, define the equations for each cell and vary parameters across runs.</span><span lang="zh-Hant">圖一 · 設定細胞排列、定義細胞內的方程式，並在不同模擬中改變參數。</span></figcaption>
+          </figure>
         </div>
       </article>
 
@@ -260,39 +251,35 @@
         <div class="folder-tabs"><h3 class="folder-tab"><span lang="en">Machine vision</span><span lang="zh-Hant">機器視覺</span></h3></div>
         <div class="folder-body">
           <p class="folder-cat"><span lang="en">zVision · zebrafish detection and tracking</span><span lang="zh-Hant">zVision · 斑馬魚偵測與追蹤</span></p>
-          <div class="folder-pic vision-media">
-            <figure>
-              <video class="stained" controls muted loop playsinline preload="metadata" width="332" height="334" aria-labelledby="tracking-caption">
-                <source src="assets/img/research/analysis_0000.mp4" type="video/mp4">
-              </video>
-              <figcaption id="tracking-caption"><span lang="en">Three fish in one well. Each number identifies a fish, and the line traces its recent path.</span><span lang="zh-Hant">同一孔中的三尾魚。編號代表個體，線條標出牠最近游過的路徑。</span></figcaption>
-            </figure>
-            <div class="vision-stills">
+          <div class="folder-text folder-pic">
+            <div class="vision-media">
               <figure>
-                <a class="research-zoom" href="assets/img/research/zvision-widecam.png" target="_blank" rel="noopener">
+                <video class="stained" controls muted loop playsinline preload="metadata" width="332" height="334" aria-labelledby="tracking-caption">
+                  <source src="assets/img/research/analysis_0000.mp4" type="video/mp4">
+                </video>
+                <figcaption id="tracking-caption"><span lang="en">Three fish in one well. Each number identifies a fish, and the line traces its recent path.</span><span lang="zh-Hant">同一孔中的三尾魚。編號代表個體，線條標出牠最近游過的路徑。</span></figcaption>
+              </figure>
+              <div class="vision-stills">
+                <figure>
                   <img class="stained" src="assets/img/research/zvision-widecam.png" width="969" height="658" loading="lazy" decoding="async"
                        alt="Overhead view of six wells with detected larvae and their tracks." data-alt-en="Overhead view of six wells with detected larvae and their tracks." data-alt-zh="由上方拍攝的六孔盤，標示幼魚及游動軌跡。">
-                </a>
-                <figcaption>zVision-widecam · <span lang="en">Larvae</span><span lang="zh-Hant">幼魚</span></figcaption>
-              </figure>
-              <figure>
-                <a class="research-zoom" href="assets/img/research/zvision-adultsys.png" target="_blank" rel="noopener">
+                  <figcaption>zVision-widecam · <span lang="en">Larvae</span><span lang="zh-Hant">幼魚</span></figcaption>
+                </figure>
+                <figure>
                   <img class="stained" src="assets/img/research/zvision-adultsys.png" width="958" height="586" loading="lazy" decoding="async"
                        alt="zVision detects adult zebrafish in tanks on a Raspberry Pi 4." data-alt-en="zVision detects adult zebrafish in tanks on a Raspberry Pi 4." data-alt-zh="在 Raspberry Pi 4 上偵測魚缸中的成魚。">
-                </a>
-                <figcaption>zVision-adultsys · <span lang="en">Adults</span><span lang="zh-Hant">成魚</span></figcaption>
-              </figure>
-              <figure>
-                <a class="research-zoom" href="assets/img/research/zvision-lab-en.png" target="_blank" rel="noopener" id="vision-ui">
-                  <img class="stained" src="assets/img/research/zvision-lab-en.png" width="1520" height="940" loading="lazy" decoding="async"
-                       alt="zVision Lab tracking interface with a simulated six-well plate." data-alt-en="zVision Lab tracking interface with a simulated six-well plate." data-alt-zh="zVision Lab 追蹤介面，顯示模擬六孔盤。">
-                </a>
-                <figcaption>zVision Lab · <span lang="en">Simulated plate</span><span lang="zh-Hant">模擬孔盤</span></figcaption>
-              </figure>
+                  <figcaption>zVision-adultsys · <span lang="en">Adults</span><span lang="zh-Hant">成魚</span></figcaption>
+                </figure>
+              </div>
             </div>
-          </div>
-          <div class="folder-text">
             <p><span lang="en">When two fish swim past each other, which one is which? Our zVision models detect zebrafish in overhead views, under a stereomicroscope and in adult fish tanks.</span><span lang="zh-Hant">兩尾魚交錯游過後，怎麼分辨誰是誰？我們訓練的 zVision 模型能在俯拍影像、實體顯微鏡下和成魚水槽中偵測斑馬魚。</span></p>
+          </div>
+          <div class="folder-pic research-side vision-lab">
+            <figure>
+              <img id="vision-ui" class="stained" src="assets/img/research/zvision-lab-en.png" width="1520" height="940" loading="lazy" decoding="async"
+                   alt="zVision Lab tracking interface with a simulated six-well plate." data-alt-en="zVision Lab tracking interface with a simulated six-well plate." data-alt-zh="zVision Lab 追蹤介面，顯示模擬六孔盤。">
+              <figcaption>zVision Lab · <span lang="en">Simulated plate</span><span lang="zh-Hant">模擬孔盤</span></figcaption>
+            </figure>
             <p><span lang="en">zVision Lab combines position and appearance to follow each fish across frames. Record from a USB camera or load a video, then check and correct the tracks on screen.</span><span lang="zh-Hant">zVision Lab 結合位置與外觀，逐格追蹤每一尾魚。可以用 USB 相機錄影或匯入影片，再直接對照畫面檢查與修正軌跡。</span></p>
             <ul class="folder-links">
               <li><a href="https://github.com/LBK888/zVision">zVision</a></li>
@@ -305,24 +292,34 @@
         </div>
       </article>
 
-      <article class="folder" data-tone="ink" style="--i:4">
+      <article class="folder research-demo" id="aquaculture-data" data-tone="ink" style="--i:4">
         <div class="folder-tabs"><h3 class="folder-tab"><span lang="en">Aquaculture data</span><span lang="zh-Hant">養殖數據</span></h3></div>
         <div class="folder-body">
-          <p class="folder-cat"><span lang="en">Sensors · OCR · forecasting</span><span lang="zh-Hant">感測器 · OCR · 預測</span></p>
-          <figure class="folder-pic">
-            <img class="stained" src="research/panel-ocr/cover.webp" width="960" height="600" loading="lazy" decoding="async"
-                 alt="Panel OCR Lab, which reads the digits on a meter's screen and turns them into a time series" data-alt-en="Panel OCR Lab, which reads the digits on a meter's screen and turns them into a time series" data-alt-zh="儀表面板 OCR：讀取儀表螢幕上的數字並轉成時間序列">
-            <figcaption><span lang="en">Panel OCR Lab, reading a meter's screen.</span><span lang="zh-Hant">儀表面板 OCR，讀取儀表螢幕。</span></figcaption>
-          </figure>
-          <div class="folder-text">
-            <p><span lang="en">Ponds need watching. We read meters that only have a screen, stream ESP32 water sensors, forecast with Kalman filters, Holt smoothing and recurrent networks, and estimate how much rain a mariculture pond can take before a storm. Earlier field work measured greenhouse gases from shrimp ponds.</span><span lang="zh-Hant">養殖池需要時時看顧。我們讀取只有螢幕的儀表、串接 ESP32 水質感測器，以卡爾曼濾波、Holt 平滑與遞迴神經網路做預測，也估算海水養殖池在暴雨前還能承受多少雨量。先前的野外研究則量測了白蝦養殖池的溫室氣體。</span></p>
+          <p class="folder-cat"><span lang="en">Smart aquaculture · sensors and optical character recognition</span><span lang="zh-Hant">智慧養殖 · 感測器與光學字元辨識</span></p>
+          <div class="folder-text folder-pic">
+            <figure>
+              <picture>
+                <source media="(max-width: 680px)" srcset="assets/img/research/esp32-dashboard-mobile.png" width="1008" height="822">
+                <img class="stained" src="assets/img/research/esp32-dashboard.png" width="1904" height="486" loading="lazy" decoding="async"
+                     alt="Smart Aquarium dashboard showing water temperature, oxygen depletion risk, water level and water quality." data-alt-en="Smart Aquarium dashboard showing water temperature, oxygen depletion risk, water level and water quality." data-alt-zh="智慧魚缸儀表板顯示水溫、缺氧風險、水位與水質的讀值和走勢。">
+              </picture>
+              <figcaption><span lang="en">Demo readings from the Smart Aquarium Web App contributors</span><span lang="zh-Hant">智慧魚缸 Web App 貢獻者提供的示範數據</span> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+              </figcaption>
+            </figure>
+            <p><span lang="en">How do we spot a change in a fish tank before it becomes a problem? ESP32 boards running MicroPython send water temperature and level readings to a shared dashboard. We compare recent trends with short-term forecasts to decide when to check a tank.</span><span lang="zh-Hant">魚缸裡的水溫、水位開始變化時，怎麼提早察覺？我們用執行 MicroPython 的 ESP32 收集感測器讀值，傳到同一個儀表板。對照近期走勢和短期預測，就能判斷哪些魚缸需要優先巡查。</span></p>
+            <p><span lang="en">Some meters only show a number on a screen. Panel OCR Lab reads the display with a camera, checks the digits across frames and records accepted values over time.</span><span lang="zh-Hant">有些水質儀表只能在螢幕上顯示數字。Panel OCR Lab 用相機讀取面板，比對連續影像中的數字，將通過檢查的讀值記成時間序列。</span></p>
             <ul class="folder-links">
-              <li><a href="https://doi.org/10.1016/j.marpolbul.2024.117298">Marine Pollution Bulletin 2024</a></li>
               <li><a href="https://github.com/LBK888/ESP32-AIoT-Python">ESP32-AIoT-Python</a></li>
               <li><a href="research/panel-ocr/">Panel OCR Lab</a></li>
               <li><a href="tools/rain-buffer/"><span lang="en">Rain Buffer Calculator</span><span lang="zh-Hant">降雨緩衝容量估算</span></a></li>
+              <li><a href="https://doi.org/10.1016/j.marpolbul.2024.117298">Marine Pollution Bulletin 2024</a></li>
             </ul>
           </div>
+          <figure class="folder-pic research-side">
+            <img class="stained" src="assets/img/research/panel-ocr-temperature.png" width="1856" height="1659" loading="lazy" decoding="async"
+                 alt="Panel OCR Lab reads 25.6 °C in three frames of the demo meter and accepts the reading." data-alt-en="Panel OCR Lab reads 25.6 °C in three frames of the demo meter and accepts the reading." data-alt-zh="Panel OCR Lab 從模擬儀表的三張影像讀出相同的 25.6 °C，通過檢查。">
+            <figcaption><span lang="en">Panel OCR Lab · Three frames of the demo meter agree on 25.6 °C.</span><span lang="zh-Hant">Panel OCR Lab · 模擬儀表連續三次辨識結果均為 25.6 °C。</span></figcaption>
+          </figure>
         </div>
       </article>
       </div>

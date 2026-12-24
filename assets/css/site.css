@@ -278,22 +278,20 @@ html[data-lang="zh"] .statement { max-width: 27em; letter-spacing: 0; line-heigh
   .folder + .folder.is-tall .folder-tabs { --previous-band: var(--ink); }
   .folder[data-tone="paper"] + .folder.is-tall .folder-tabs { --previous-band: var(--surface); }
   .folder[data-tone="dab"] + .folder.is-tall .folder-tabs { --previous-band: var(--dab); }
-  .research-demo .folder-text { grid-column: 8 / -1; padding-left: var(--gap); }
+  .research-demo .folder-text { grid-column: 1 / span 7; }
+  .research-demo .research-side { grid-column: 8 / -1; }
   .research-demo .folder-cat { min-height: 52px; }
   .research-demo .folder-body { padding-bottom: 16px; }
-  .voronoi-figures { width: min(100%, max(500px, (100svh - 392px) * 1.56)); justify-self: center; }
-  .pattern-examples { width: min(100%, max(510px, (100svh - 356px) * 1.72)); justify-self: center; }
-  .vision-media > figure { width: min(100%, clamp(280px, 100svh - 440px, 440px)); }
 }
 
 /* Research illustrations and experiments */
-.research-demo .folder-text p + p { margin-top: 0.8em; }
+.research-demo .folder-text { padding-top: 0; }
+.research-demo .folder-pic > p { max-width: 72ch; margin-top: 0.85em; }
 .research-demo .folder-links { flex-flow: row wrap; gap: 0 var(--gap); font-size: 0.9em; margin-top: 12px; }
 .research-demo .folder-pic { min-width: 0; }
 .research-demo .folder-pic :is(img, video) { width: 100%; max-height: none; --cut: clamp(6px, 1vw, 14px); }
 .research-demo .folder-pic figcaption { margin-top: 6px; max-width: none; }
-.research-zoom { display: block; cursor: zoom-in; }
-.pattern-test:not([hidden]) { display: grid; grid-template-columns: 3fr 2fr; align-items: center; gap: var(--gap); margin-top: 20px; }
+.pattern-prompt { margin-top: 16px; }
 .pattern-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pattern-pair button { min-width: 0; padding: 0; background: none; color: inherit; border: 0; font: inherit; cursor: pointer; }
 .pattern-pair span { display: block; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -302,20 +300,19 @@ html[data-lang="zh"] .statement { max-width: 27em; letter-spacing: 0; line-heigh
 .pattern-prompt h4 { font-size: 1.15em; line-height: 1.2; margin: 6px 0 10px; }
 #pattern-next { margin-top: 10px; }
 #pattern-next[hidden] { display: none; }
-.voronoi-figures figure + figure { display: grid; grid-template-columns: 47% 1fr; align-items: center; gap: var(--gap); margin-top: 18px; }
-.vision-media { display: grid; grid-template-columns: 3fr 2fr; gap: var(--gap); align-items: start; }
-.vision-media > figure { max-width: 440px; justify-self: center; }
+.vision-media { display: grid; grid-template-columns: 7fr 5fr; gap: var(--gap); align-items: start; }
 .vision-stills { display: grid; gap: 12px; }
-.vision-stills figure { display: grid; grid-template-columns: 58% 1fr; align-items: center; gap: 10px; }
-.vision-stills figcaption { overflow-wrap: anywhere; }
-.vision-stills .research-zoom img { --cut: 7px; }
 .vision-media video:focus-visible { outline: 3px solid currentColor; clip-path: none; }
+.simulations + .simulations { display: none; }
+@media (max-width: 960px) {
+  .research-demo .folder-pic { margin-top: 0; }
+  .research-demo .research-side { margin-top: 24px; }
+}
 @media (max-width: 680px) {
-  .pattern-test:not([hidden]), .vision-media { grid-template-columns: 1fr; }
-  .pattern-prompt { grid-row: 1; }
-  .vision-stills { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .vision-stills figure { display: block; }
-  .voronoi-figures figure + figure { grid-template-columns: 1fr; gap: 0; }
+  .vision-media { grid-template-columns: 1fr; }
+  /* Stack panels A–D over E–G using the white gutter at the centre of Figure 2. */
+  .research-demo .folder-pic .simulations { aspect-ratio: 1293 / 825; object-fit: cover; object-position: left; }
+  .research-demo .folder-pic .simulations + .simulations { display: block; object-position: right; margin-top: 6px; }
 }
 
 /* Segmentation clock: keep the simulation and the published panels in their own colours. */
@@ -605,8 +602,6 @@ html[data-lang="zh"] .coupon-left h2 { letter-spacing: 0; }
   .hero-card > :nth-child(5) { animation-delay: 320ms; }
   .hero-card > :nth-child(6) { animation-delay: 400ms; }
   .readout { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 520ms both; }
-  .folder-pic img, .folder-pic video { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .folder-pic img:hover, .folder-pic video:hover { transform: scale(1.025); }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
