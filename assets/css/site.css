@@ -94,7 +94,7 @@ html[data-lang="zh"] [lang="en"]:not(html):not(.pub-list [lang="en"]) { display:
 
 /* The one picture treatment */
 /* the frame, resolved per element so --cut can change with size */
-.stained, .thumb, .item-thumb {
+.stained, .thumb, .item-thumb, .clock-stage, .clock-frame {
   clip-path: polygon(var(--cut) 0, calc(100% - var(--cut) * 0.4) 0, 100% calc(var(--cut) * 0.4),
     100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, calc(var(--cut) * 0.4) 100%,
     0 calc(100% - var(--cut) * 0.4), 0 var(--cut));
@@ -102,6 +102,8 @@ html[data-lang="zh"] [lang="en"]:not(html):not(.pub-list [lang="en"]) { display:
 .stained { filter: url(#stain); }
 .folder[data-tone="paper"] .stained { filter: url(#stain-deep); }
 .folder[data-tone="dab"] .stained { filter: url(#stain-dab); }
+.folder .folder-pic .stained:hover,
+.folder:has(:focus-visible) .folder-pic .stained { filter: none; }
 
 /* ---- buttons: a cell, filled ------------------------------------------- */
 .btn {
@@ -267,6 +269,51 @@ html[data-lang="zh"] .statement { max-width: 27em; letter-spacing: 0; line-heigh
   background: currentColor; clip-path: var(--cell-bullet); transition: transform 0.25s ease;
 }
 .folder-links a:hover::before { transform: rotate(60deg) scale(1.2); }
+
+/* Segmentation clock: keep the simulation and the published panels in their own colours. */
+@media (min-width: 961px) {
+  /* Let the last links scroll into view before the next folder slides over them. */
+  .folder-clock { top: min(var(--top), calc(100svh - var(--clock-height, 0px))); }
+  .folder-clock.is-tall .folder-tabs { position: sticky; top: var(--top); z-index: 1; background: var(--bg); }
+}
+.folder-clock .folder-text { grid-column: 1 / span 7; min-width: 0; }
+.folder-clock .folder-text p { max-width: 72ch; }
+.folder-clock .folder-links { flex-flow: row wrap; gap: 0 var(--gap); margin-top: 12px; font-size: 0.9em; }
+.folder-clock figcaption { font-size: var(--step-small); margin-top: 10px; }
+.clock-demo { margin-bottom: 22px; }
+.clock-demo figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.clock-stage { background: var(--bg); color: var(--ink); }
+#clock-tissue { display: block; width: 100%; height: clamp(168px, 26svh, 264px); touch-action: pan-y; cursor: crosshair; }
+.clock-map { display: flex; gap: 2px; margin: 0 18px; height: 10px; }
+.clock-map i { flex: 1; background: var(--surface-2); }
+.clock-map .whole { background: var(--nbt); }
+.clock-map .broken { background: var(--red); }
+#clock-broken { color: var(--red); }
+.clock-controls, .clock-counts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.clock-controls { padding: 12px 18px 16px; font-size: 0.875rem; }
+.clock-counts { margin-right: auto; gap: 14px; font-variant-numeric: tabular-nums; }
+.clock-counts b { font-weight: 600; font-size: 1.25em; }
+.clock-controls .btn { min-height: 44px; padding: 0 16px; }
+.clock-controls .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+#clock-reset { --btn-bg: var(--surface-2); --btn-ink: var(--ink); }
+.clock-figure { grid-column: 8 / -1; width: min(100%, max(390px, 100svh - 304px), 690px); justify-self: center; margin-top: 4px; }
+.clock-frame { background: white; padding: 14px; }
+/* Show rows 325–1114 of the 779 × 1500 original, keeping the panel letters clear of the cuts. */
+.clock-crop { aspect-ratio: 779 / 790; overflow: hidden; }
+.clock-crop img { width: 100%; height: auto; transform: translateY(calc(-325 / 1500 * 100%)); }
+.clock-figure figcaption > span { display: block; }
+@media (min-width: 961px) and (max-height: 760px) {
+  .folder-clock .folder-cat { min-height: 36px; }
+  .folder-clock .folder-body { padding-bottom: 20px; }
+  .folder-clock .folder-text { font-size: 1rem; }
+  .folder-clock .folder-links { margin-top: 6px; gap: 0 14px; }
+  .clock-demo { margin-bottom: 12px; }
+}
+@media (max-width: 564px) {
+  #clock-tissue { height: 166px; }
+  .clock-counts { flex-basis: 100%; justify-content: space-between; margin-inline: 6px; }
+  .clock-controls .btn { flex: 1 0 auto; }
+}
 
 /* the last folder: open-source repositories, read from data/repos.json */
 .repos-intro { grid-column: 1 / span 3; padding-top: 4px; position: sticky; top: calc(var(--nav-h) + 28px); align-self: start; }
@@ -541,6 +588,11 @@ html[data-lang="zh"] .coupon-left h2 { letter-spacing: 0; }
   .folder-pic, .folder-text { grid-column: 1 / -1; }
   .folder-pic img, .folder-pic video { width: 100%; max-height: none; }
   .folder-text { margin-top: 24px; }
+  .folder-clock .folder-text, .clock-figure { grid-column: 1 / -1; margin-top: 0; }
+  .clock-figure { margin-top: 24px; width: min(100%, 640px); }
+  .clock-demo { margin-bottom: 18px; }
+  .clock-controls { padding-inline: 12px; }
+  .clock-controls .btn { padding-inline: 12px; }
   .repos-intro, .repo-groups { grid-column: 1 / -1; }
   .repos-intro { position: static; }
   .repo-groups { columns: 1; margin-top: 36px; }

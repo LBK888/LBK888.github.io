@@ -27,6 +27,7 @@
 <script src="assets/vendor/rhill-voronoi-core.min.js" defer></script>
 <script src="assets/js/field.js" defer></script>
 <script src="assets/js/site.js" defer></script>
+<script src="assets/js/somite-clock.js" defer></script>
 </head>
 <body>
 
@@ -138,16 +139,30 @@
 
     <div class="folders">
       <div class="folders-stack">
-      <article class="folder" data-tone="ink" style="--i:0">
+      <article class="folder folder-clock" id="segmentation-clock" data-tone="ink" style="--i:0">
         <div class="folder-tabs"><h3 class="folder-tab"><span lang="en">Segmentation clock</span><span lang="zh-Hant">體節時鐘</span></h3></div>
         <div class="folder-body">
           <p class="folder-cat"><span lang="en">Delta–Notch signalling · zebrafish embryos</span><span lang="zh-Hant">Delta–Notch 訊號 · 斑馬魚胚胎</span></p>
-          <figure class="folder-pic">
-            <img class="stained" src="assets/img/myod-somites-wish.webp" width="548" height="430" loading="lazy" decoding="async"
-                 alt="Whole-mount in situ hybridization of myoD in a zebrafish embryo's trunk and tail: purple chevrons mark each somite" data-alt-en="Whole-mount in situ hybridization of myoD in a zebrafish embryo's trunk and tail: purple chevrons mark each somite" data-alt-zh="斑馬魚胚胎軀幹與尾部的 myoD 全胚胎原位雜交：紫色 V 字形標出每一節體節">
-            <figcaption><span lang="en">myoD in situ hybridization: each purple chevron is a somite.</span><span lang="zh-Hant">myoD 原位雜交：每一個紫色 V 字形就是一節體節。</span></figcaption>
-          </figure>
           <div class="folder-text">
+            <figure class="clock-demo">
+              <div class="clock-stage">
+                <canvas id="clock-tissue" role="img"></canvas>
+                <div class="clock-map" aria-hidden="true"></div>
+                <div class="clock-controls">
+                  <div class="clock-counts">
+                    <span><b id="clock-total">0</b> <span lang="en">somites</span><span lang="zh-Hant">體節</span></span>
+                    <span><b id="clock-broken">0</b> <span lang="en">defective</span><span lang="zh-Hant">缺損</span></span>
+                  </div>
+                  <button type="button" class="btn btn-red" id="clock-dapt"></button>
+                  <button type="button" class="btn" id="clock-play"></button>
+                  <button type="button" class="btn" id="clock-reset"><span lang="en">Reset</span><span lang="zh-Hant">重設</span></button>
+                </div>
+              </div>
+              <figcaption>
+                <span lang="en">Tap the tissue to disrupt the rhythm, or add DAPT to block Notch signalling.</span><span lang="zh-Hant">點擊組織打亂細胞節奏，或加入 DAPT 阻斷 Notch 訊號。</span>
+                <span><span lang="en">Animation by</span><span lang="zh-Hant">動畫作者</span> <a href="https://github.com/AGW23rd/somite-clock/tree/main/web/somite-clock">Andrew Gift Watts</a></span>
+              </figcaption>
+            </figure>
             <p><span lang="en">A vertebrate body is laid down in segments, one at a time, by a genetic oscillator in the embryo's tail. Raising Delta–Notch signalling speeds that clock up and gives zebrafish more, shorter segments; when the rhythm is disrupted, the pattern repairs itself as neighbouring cells resynchronise and the tissue flows.</span><span lang="zh-Hant">脊椎動物的身體由體節一節一節排出來，背後是胚胎尾端的基因振盪器。提高 Delta–Notch 訊號會讓這個時鐘變快，斑馬魚因而長出更多、更短的體節；節奏被打亂時，相鄰細胞重新同步、組織持續流動，圖樣便會自我修復。</span></p>
             <ul class="folder-links">
               <li><a href="https://doi.org/10.1038/ncomms11861">Nature Communications 2016</a></li>
@@ -155,6 +170,18 @@
               <li><a href="https://doi.org/10.1007/s12035-024-04530-9">Molecular Neurobiology 2024</a></li>
             </ul>
           </div>
+          <figure class="clock-figure">
+            <div class="clock-frame">
+              <div class="clock-crop">
+                <img src="assets/img/uriu-elife-2021-fig1.png" width="779" height="1500" loading="lazy" decoding="async"
+                     alt="Regular somite boundaries in a control zebrafish, with defects and recovery after DAPT washout." data-alt-en="Regular somite boundaries in a control zebrafish, with defects and recovery after DAPT washout." data-alt-zh="對照組斑馬魚的體節邊界規則排列，DAPT 處理後可見邊界缺損及洗去藥物後的恢復情形。">
+              </div>
+            </div>
+            <figcaption>
+              <span lang="en">Somite boundaries in control and DAPT-treated zebrafish.</span><span lang="zh-Hant">對照組與 DAPT 處理組的斑馬魚體節邊界。</span>
+              <a href="https://elifesciences.org/articles/61358#fig1">Uriu et al., <i>eLife</i> (2021), <span lang="en">Fig. 1B–G</span><span lang="zh-Hant">圖 1B–G</span></a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            </figcaption>
+          </figure>
         </div>
       </article>
 
