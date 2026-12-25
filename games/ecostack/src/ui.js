@@ -70,7 +70,7 @@ export class UI {
   sp(id, o = {}) { const s = SPECIES_BY_ID[id]; return `<${o.btn ? 'button' : 'div'} class="sp z-${s.zone} ${o.fresh ? 'fresh' : ''} ${o.lock ? 'lock' : ''}" ${o.btn ? `data-id="${id}"` : ''}>${o.fresh ? '<em>新</em>' : ''}<span class="im">${this.im(id)}${s.r > 2 ? `<u class="r${s.r}">${RAR[s.r]}</u>` : ''}</span><b>${o.lock ? '尚未發現' : s.name}</b></${o.btn ? 'button' : 'div'}>`; }
   result(r) {
     const e = $('over'), sprint = r.mode === 'sprint', fresh = new Set(r.fresh), order = [...r.met].sort((a, b) => fresh.has(b) - fresh.has(a)); this.current = 'over'; this.overShown = performance.now();
-    const label = { frame: (i) => `外框「${FRAMES[i].name}」`, sound: (i) => `音色「${SOUNDS[i].name}」`, bg: (i) => `背景「${BGS[i].name}」` };
+    const label = { frame: (i) => `底座「${FRAMES[i].name}」`, sound: (i) => `音色「${SOUNDS[i].name}」`, bg: (i) => `背景「${BGS[i].name}」` };
     e.innerHTML = `<div class="top"><div class="big"><small class="${r.isBest ? 'new' : ''}">${r.isBest ? '新紀錄' : sprint ? `最高 ${r.prevBest} 分` : `最高 ${r.prevBest} 層`}</small><b>${sprint ? r.score : r.layer}</b><span>${sprint ? '分' : '層'}</span></div>
       <dl class="stats"><dt>${sprint ? '高度' : '分數'}</dt><dd>${sprint ? r.layer : r.score}</dd><dt>完美</dt><dd>${r.perfects}</dd><dt>最長連擊</dt><dd>${r.maxCombo}</dd></dl></div>
       ${r.unlocked.length ? `<p class="unl">解鎖${r.unlocked.map((k) => { const [g, i] = k.split(':'); return label[g](i); }).join('、')}，到「造型」換上</p>` : ''}
@@ -119,7 +119,7 @@ export class UI {
   }
   /* 造型 */
   openLook() {
-    const e = $('look'), sw = { frame: (i) => `<i class="sw" style="background:linear-gradient(${FRAMES[i].trim} 26%,${FRAMES[i].main} 26% 74%,${FRAMES[i].trim} 74%)"></i>`, sound: () => `<i class="sw">${IC.note}</i>`, bg: (i) => `<i class="sw" style="background:${BGS[i].c}"></i>` }, src = { frame: FRAMES, sound: SOUNDS, bg: BGS }, ttl = { frame: '塔身外框', sound: '落放音色', bg: '背景' };
+    const e = $('look'), sw = { frame: (i) => `<i class="sw" style="background:linear-gradient(${FRAMES[i].trim} 26%,${FRAMES[i].main} 26% 74%,${FRAMES[i].trim} 74%)"></i>`, sound: () => `<i class="sw">${IC.note}</i>`, bg: (i) => `<i class="sw" style="background:${BGS[i].c}"></i>` }, src = { frame: FRAMES, sound: SOUNDS, bg: BGS }, ttl = { frame: '底座', sound: '落放音色', bg: '背景' };
     const body = () => Object.keys(src).map((g) => `<h3>${ttl[g]}</h3><div class="opts">${Object.keys(src[g]).map((i) => { const ok = isOpen(g, i), u = UNLOCKS[g][i], p = !ok && u.p(); return `<button class="opt ${save[g] === i ? 'on' : ''}" data-g="${g}" data-i="${i}" ${ok ? '' : 'disabled'}>${sw[g](i)}<div><b>${src[g][i].name}</b><span>${ok ? (save[g] === i ? '使用中' : '點一下換上') : `${u.t}（${Math.min(p[0], p[1])}/${p[1]}）`}</span></div></button>`; }).join('')}</div>`).join('');
     e.innerHTML = `<div class="bar"><h2>造型</h2><button class="x" aria-label="關閉">${IC.x}</button></div><div class="scroll"></div>`; const sc = e.querySelector('.scroll');
     const draw = () => { sc.innerHTML = body(); for (const b of sc.querySelectorAll('.opt:not([disabled])')) b.onclick = () => { this.cb.look(b.dataset.g, b.dataset.i); draw(); }; }; draw(); e.querySelector('.x').onclick = () => this.close('look'); e.classList.add('show');

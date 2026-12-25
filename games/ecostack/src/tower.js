@@ -1,4 +1,4 @@
-// 塔身：玻璃水族箱的外殼、水體、水面、凝膠方塊與外框
+// 塔身：玻璃水族箱的外殼、水體、水面、凝膠方塊與底座
 import * as THREE from '../vendor/three.module.min.js';
 import { H, BASE, BASE_LAYERS, CORNER, MAX_LAYERS } from './config.js';
 import { U, mat, layerData, layerTex } from './glsl.js';
@@ -68,9 +68,15 @@ void main(){
   float alt = altOf(vP.y);
   vec3 wc = ramp(1., alt).rgb;
   if (vF > .5) {
+    float dIn = abs(sdRR(vP.xz - l.xy, l.zw, cornerR(l.zw)));
+    // 最上層敞開，只留一圈玻璃缸緣
+    if (top > .5) {
+      float k = smoothstep(.040, .022, dIn); if (k <= 0.) discard;
+      oC = vec4(mix(wc, vec3(1.), .82), k * .72); return;
+    }
     // 內縮後露出的玻璃蓋
-    if (top > .5 || dUp < .012) discard;
-    float edge = smoothstep(.05, 0., abs(sdRR(vP.xz - l.xy, l.zw, cornerR(l.zw)))) + smoothstep(.05, 0., dUp) * .5;
+    if (dUp < .012) discard;
+    float edge = smoothstep(.05, 0., dIn) + smoothstep(.05, 0., dUp) * .5;
     vec3 c = mix(wc, vec3(1.), .55);
     float sp = caustic(vP.xz * 1.3) * .4;
     oC = vec4(c + edge * .3, clamp(.30 + edge * .5 + sp, 0., .92));
@@ -78,22 +84,29 @@ void main(){
   }
   vec3 N = normalize(vN);
   float nv = max(dot(N, VDIR), 0.);
-  float fr = pow(1. - nv / .5966, 1.5) * step(nv, .5966);
+  float fr = pow(max(1. - nv / .5966, 0.), 1.5);
   // 兩面玻璃各自的斜向反光，跨層連續
   float w = N.x > N.z ? vP.z : vP.x;
   float d = w * .9 + vP.y * .22;
   float st = smoothstep(.0, .06, sin(d * 2.1 + .8) - .90) * .05 + smoothstep(.0, .04, sin(d * 2.1 + 1.35) - .965) * .07;
   float bis = pow(max(dot(N, vec3(.70711, 0., .70711)), 0.), 60.);
-  float a = .035 + st + fr * .55 + bis * .30;
-  vec3 c = mix(uGlassTint, vec3(1.), clamp(bis + st * 6. + .25, 0., 1.));
-  // 與上層尺寸不同時的缸緣高光
-  float dH = abs(up.x - l.x) + abs(up.y - l.y) + abs(up.z - l.z) + abs(up.w - l.w);
-  float lip = max(top, smoothstep(.004, .03, dH));
+  float a = .035 + st + fr * .55 + bis * .055;
+  vec3 c = mix(uGlassTint, vec3(1.), clamp(bis * .5 + st * 6. + .25, 0., 1.));
+  // 缸緣高光只畫在上層沒有蓋到的地方；上下貼齊的玻璃面視為同一整片，不留接線
+  float lip = max(top, smoothstep(.006, .035, dUp));
   float yl = (1. - vY) * H;
   a += lip * (smoothstep(.035, .012, yl) * .75 + smoothstep(.12, .03, yl) * .10);
-  a += (1. - lip) * smoothstep(.02, .0, yl) * .035;
   c = mix(c, vec3(1.), lip * smoothstep(.04, .0, yl));
   oC = vec4(c, clamp(a, 0., .95));
+}`;
+
+// 最上層水面以上、靠後的兩片玻璃：淡淡一層，讓缸緣有依附
+const PANE_FS = /* glsl */`
+in vec3 vP; in vec3 vN; flat in float vI; in float vF; in float vY;
+void main(){
+  if (vF != 0. || vP.y < uWater - .06) discard;
+  float a = .10 + .12 * smoothstep(.55, 1., vY);
+  oC = vec4(mix(ramp(10., altOf(vP.y)).rgb, vec3(1.), .55), a);
 }`;
 
 /* ---------- 凝膠方塊：移動中的方塊、剛落下的方塊、被切掉的碎片 ---------- */
@@ -306,38 +319,7 @@ class WaterSurface {
   reset() { this.h.fill(0); this.v.fill(0); this.energy = 0; this.settled = false; }
 }
 
-/* ---------- 白木外框（轉角護木）與底座 ---------- */
-function bracketGeometry() {
-  // 沿圓角外側的弧形截面，往兩邊各延伸一小段
-  const path = [];
-  const E = 0.24, T = 0.075;
-  path.push([[1, 0], [0, -1], E]); path.push([[1, 0], [0, -1], E * 0.5]);
-  for (let k = 0; k <= 8; k++) { const a = k / 8 * Math.PI / 2; path.push([[Math.cos(a), Math.sin(a)], [0, 0], 0]); }
-  path.push([[0, 1], [-1, 0], E * 0.5]); path.push([[0, 1], [-1, 0], E]);
-  // 截面：外側 → 頂 → 內側（y 0..1, 厚度 0..1）
-  const prof = [[0, 0.02, 0], [0, 0.85, 0], [0.02, 1, 0], [0.145, 1, 0], [0.15, 1, 1], [0.86, 1, 1], [0.865, 1, 2], [0.99, 1, 2], [1.0, 0.86, 2], [1.0, 0.0, 2]];
-  const aD = [], aT = [], aO = [], col = [], idx = [], nor = [];
-  const np = prof.length;
-  path.forEach(([d, t, e], i) => prof.forEach(([y, o, band], j) => {
-    aD.push(...d); aT.push(t[0] * e, t[1] * e); aO.push(y, o * T); col.push(band === 1 ? 0 : 1);
-    const top = j >= np - 2; nor.push(top ? 0 : d[0], top ? 1 : 0, top ? 0 : d[1]);
-  }));
-  for (let i = 0; i < path.length - 1; i++) for (let j = 0; j < np - 1; j++) {
-    const a = i * np + j, b = a + np; idx.push(a, a + 1, b, b, a + 1, b + 1);
-  }
-  // 兩端封口
-  for (const [i, dir] of [[0, [0, 0, -1]], [path.length - 1, [-1, 0, 0]]]) {
-    const b = aD.length / 2;
-    prof.forEach(([y, o, band]) => { const [d, t, e] = path[i]; aD.push(...d); aT.push(t[0] * e, t[1] * e); aO.push(y, o * T); col.push(band === 1 ? 0 : 1); nor.push(...dir); });
-    for (let j = 1; j < np - 1; j++) i === 0 ? idx.push(b, b + j + 1, b + j) : idx.push(b, b + j, b + j + 1);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(aD.length / 2 * 3), 3));
-  g.setAttribute('aD', new THREE.Float32BufferAttribute(aD, 2)); g.setAttribute('aT', new THREE.Float32BufferAttribute(aT, 2));
-  g.setAttribute('aO', new THREE.Float32BufferAttribute(aO, 2)); g.setAttribute('aW', new THREE.Float32BufferAttribute(col, 1));
-  g.setAttribute('aNo', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
-  return g;
-}
+/* ---------- 底座 ---------- */
 const FRAME_LIGHT = /* glsl */`
   vec3 frameLit(vec3 alb, vec3 N, float alt, float gloss){
     float k = N.y > .5 ? 1.06 : mix(.66, .93, clamp(N.x * .5 + .5 - N.z * .15, 0., 1.));
@@ -369,9 +351,12 @@ export class Tower {
     this.back = new THREE.Mesh(pg, mat({ vs: LAYER_VS, fs: BACK_FS, paint: true, side: THREE.BackSide, uniforms: { uFirst: this.uFirst } }));
     this.uGlassTint = { value: new THREE.Color(0.55, 0.88, 0.92) };
     this.glass = new THREE.Mesh(pg, mat({ vs: LAYER_VS, fs: GLASS_FS, transparent: true, uniforms: { uFirst: this.uFirst, uGlassTint: this.uGlassTint } }));
-    this.back.frustumCulled = this.glass.frustumCulled = false;
-    this.back.renderOrder = 5; this.glass.renderOrder = 24;
-    scene.add(this.back, this.glass);
+    const tg = prismGeometry(false); tg.instanceCount = 1;
+    this.uTop = { value: 0 };
+    this.pane = new THREE.Mesh(tg, mat({ vs: LAYER_VS, fs: PANE_FS, transparent: true, side: THREE.BackSide, uniforms: { uFirst: this.uTop } }));
+    this.back.frustumCulled = this.glass.frustumCulled = this.pane.frustumCulled = false;
+    this.back.renderOrder = 5; this.pane.renderOrder = 19; this.glass.renderOrder = 24;
+    scene.add(this.back, this.pane, this.glass);
     this.prism = pg;
 
     this.water = new WaterSurface(scene);
@@ -390,43 +375,7 @@ export class Tower {
       scene.add(m); this.gels.push(m);
     }
 
-    // 外框
-    const bg = bracketGeometry();
-    this.brackets = [];
-    const signs = [[-1, 1, 0], [-1, -1, 1], [1, -1, 2]];
     this.uMain = { value: new THREE.Color() }; this.uTrim = { value: new THREE.Color() }; this.uFr = { value: new THREE.Vector2(0.25, 0) };
-    for (let set = 0; set < 3; set++) {
-      const uR = { value: new THREE.Vector4(0, 0, 1.5, 1.5) }, uY = { value: new THREE.Vector4(0, H, 1, 0) };
-      const grp = [];
-      for (const [sx, sz] of signs) {
-        const m = new THREE.Mesh(bg, mat({
-          side: THREE.DoubleSide,
-          uniforms: { uR, uY, uS: { value: new THREE.Vector2(sx, sz) }, uMain: this.uMain, uTrim: this.uTrim, uFr: this.uFr },
-          vs: /* glsl */`
-          in vec2 aD, aT, aO; in float aW; in vec3 aNo;
-          uniform vec4 uR, uY; uniform vec2 uS;
-          out vec3 vN; out float vW; out vec3 vP; out vec2 vUv2;
-          void main(){
-            float r = cornerR(uR.zw); float k = clamp(min(uR.z, uR.w) / .7, .3, 1.);
-            vec2 o = aD * (r + aO.y * k) + aT * k;
-            vec3 p = vec3(uR.x + uS.x * (uR.z - r + o.x), uY.x + (aO.x * 1.16 - .06) * uY.y, uR.y + uS.y * (uR.w - r + o.y));
-            vN = vec3(aNo.x * uS.x, aNo.y, aNo.z * uS.y); vW = aW; vP = p; vUv2 = vec2(atan(aD.y, aD.x) + aT.x - aT.y, aO.x);
-            if (uY.w > .5) p = deform(p);
-            p.y = mix(uY.x + uY.y * .5, p.y, uY.z);
-            gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
-          }`,
-          fs: FRAME_LIGHT + WOOD + /* glsl */`
-          in vec3 vN; in float vW; in vec3 vP; in vec2 vUv2; uniform vec3 uMain, uTrim; uniform vec2 uFr;
-          void main(){
-            vec3 a = vW > .5 ? (uFr.y > .5 ? uTrim : wood(uTrim, vUv2)) : uMain;
-            vec3 N = normalize(vN); if (dot(N, VDIR) < 0.) { a *= .74; }
-            oC = vec4(frameLit(a, N, altOf(vP.y), uFr.x * (vW > .5 ? 1. : .5)), 1.);
-          }`,
-        }));
-        m.frustumCulled = false; m.renderOrder = 26; m.visible = false; scene.add(m); grp.push(m);
-      }
-      this.brackets.push({ grp, uR, uY, t: 1, state: 'off' });
-    }
 
     // 底座：上木下白的雙層圓角台
     this.pedestal = [];
@@ -477,23 +426,14 @@ export class Tower {
     layerData.fill(0); layerTex.needsUpdate = true; this.layers.length = 0;
     for (let i = 0; i < BASE_LAYERS; i++) this.setLayer(i, { x: 0, z: 0, sx: BASE, sz: BASE });
     for (const g of this.gels) this.freeGel(g);
-    for (const b of this.brackets) { b.state = 'off'; b.t = 0; for (const m of b.grp) m.visible = false; }
     this.water.reset(); Object.assign(this.sq, { a: 0, v: 0, lx: 0, lz: 0, vx: 0, vz: 0 });
-    this.syncTop(); this.attachBracket();
+    this.syncTop();
   }
   syncTop() {
-    const t = this.top; U.uTopIdx.value = this.topIdx; U.uWater.value = this.topY - 0.2;
+    const t = this.top; U.uTopIdx.value = this.uTop.value = this.topIdx; U.uWater.value = this.topY - 0.2;
     this.water.uRect.value.set(t.x, t.z, t.sx / 2, t.sz / 2); this.water.settled = false;
   }
   push(r) { this.setLayer(this.layers.length, r); this.syncTop(); }
-
-  attachBracket() {
-    for (const b of this.brackets) if (b.state === 'on') { b.state = 'out'; }
-    let b = this.brackets.find((q) => q.state === 'off') || this.brackets.find((q) => q.state === 'out');
-    const t = this.top; b.state = 'on'; b.t = 0;
-    b.uR.value.set(t.x, t.z, t.sx / 2, t.sz / 2); b.uY.value.set(this.topY - H, H, 0.01, 1);
-    for (const m of b.grp) m.visible = true;
-  }
 
   gel() { const g = this.gels.find((q) => q.userData.free) || this.gels[this.gels.length - 1]; g.userData.free = false; g.visible = true; g.rotation.set(0, 0, 0); g.scale.set(1, 1, 1); return g; }
   freeGel(g) { g.userData.free = true; g.visible = false; }
@@ -523,10 +463,6 @@ export class Tower {
     }
     U.uSq.value.set(s.a, this.topY, s.lx, s.lz);
     this.water.update(dt);
-    for (const b of this.brackets) {
-      if (b.state === 'on' && b.t < 1) { b.t = Math.min(1, b.t + dt * 4.5); const t = b.t; b.uY.value.z = 1 - Math.pow(1 - t, 3) * Math.cos(t * 7) ; }
-      if (b.state === 'out') { b.uY.value.z -= dt * 7; if (b.uY.value.z <= 0.02) { b.state = 'off'; for (const m of b.grp) m.visible = false; } }
-    }
   }
 }
 

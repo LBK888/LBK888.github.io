@@ -102,7 +102,7 @@ function newWorld(mode) {
 function goHero() {
   newWorld(MODES.hero); G.state = 'hero'; G.run = null;
   for (let i = 0; i < 9; i++) { tower.push({ x: 0, z: 0, sx: BASE, sz: BASE }); eco.addLayer(tower.topIdx); }
-  tower.attachBracket(); eco.setTop(tower.topIdx * H, true); for (const L of eco.layers) for (const p of L.props) p.delay *= 0.6;
+  eco.setTop(tower.topIdx * H, true); for (const L of eco.layers) for (const p of L.props) p.delay *= 0.6;
   const h = tower.topY * COS_E + 2.8; view.zoom = view.tz1 = clamp(view.baseH * (view.wide ? 0.80 : 0.555) / h, 0.55, 1.4); view.y = view.ty1 = heroY(); view.offS = 0; view.cx = 0; G.gaze = null;
   audio.setMode('title'); audio.setCombo(0); audio.setAlt(0); G.alt = 0; ui.show('start');
 }
@@ -211,7 +211,7 @@ function land() {
 }
 function placeLayer(rect, gel, o) {
   const r = G.run, idx = tower.layers.length; tower.push(rect); G.prev = rect; r.layer++;
-  const L = eco.addLayer(idx); void L; eco.setTop(idx * H); tower.attachBracket();
+  const L = eco.addLayer(idx); void L; eco.setTop(idx * H);
   // 剛落下的方塊：亮面 → 一秒內化為水族箱
   const u = gel.userData.u; u.uRect.value.set(rect.x, rect.z, rect.sx / 2, rect.sz / 2); gel.position.set(rect.x, o.y0 + H / 2, rect.z); u.uAlpha.value = 0.97; u.uYS.value.set(0, H, 1.003, 1);
   if (o.cut > 0) u.uCut.value.set(o.ax === 'x' ? o.sg : 0, o.ax === 'z' ? o.sg : 0, 1, 0);
