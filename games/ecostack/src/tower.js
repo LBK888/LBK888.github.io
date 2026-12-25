@@ -387,7 +387,9 @@ export class Tower {
         in vec2 aC; in vec2 aN; in float aY; in float aF; uniform vec4 uB; out vec3 vN; out vec3 vP; out float vY; out vec2 vL; out float vF;
         void main(){ vec3 p = vec3(aC.x * (uB.z - uB.w) + aN.x * uB.w, uB.x + aY * uB.y, aC.y * (uB.z - uB.w) + aN.y * uB.w);
           vN = aF == 0. ? vec3(aN.x, 0., aN.y) : vec3(0., aF, 0.); vP = p; vY = aY; vL = p.xz; vF = aF;
-          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+          // 底座頂面與魚缸底面同高，深度往後讓 0.12 單位，避免兩面互搶而閃爍（畫面位置不變）
+          gl_Position.z += .0006 * gl_Position.w; }`,
         fs: FRAME_LIGHT + WOOD + /* glsl */`
         in vec3 vN; in vec3 vP; in float vY; in vec2 vL; in float vF; uniform vec3 uMain, uTrim; uniform vec2 uFr; uniform vec4 uB; uniform float uWood;
         void main(){

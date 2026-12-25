@@ -24,7 +24,7 @@ export class UI {
     this.pips = [...$('hReso').children];
     $('bStart').onclick = () => { cb.tapSound(); cb.start(save.mode === 'sprint' ? 'sprint' : 'endless'); };
     for (const b of document.querySelectorAll('.modes button')) b.onclick = () => { save.mode = b.dataset.mode; cb.tapSound(); this.syncStart(); };
-    $('bBook').onclick = () => { cb.tapSound(); this.openBook(); }; $('bLook').onclick = () => { cb.tapSound(); this.openLook(); }; $('bSet').onclick = () => { cb.tapSound(); this.openPause(true); }; $('bPause').onclick = () => { cb.tapSound(); this.openPause(); };
+    $('bBook').onclick = () => { cb.tapSound(); this.openBook(); }; $('bLook').onclick = () => { cb.tapSound(); this.openLook(); }; $('bSet').onclick = () => { cb.tapSound(); this.openPause(true); }; $('bAuthor').onclick = () => cb.tapSound(); $('bPause').onclick = () => { cb.tapSound(); this.openPause(); };
     $('gzBack').onclick = () => { cb.tapSound(); cb.result(); }; $('gzShot').innerHTML = IC.cam; $('gzShot').onclick = () => { cb.tapSound(); this.openShot(); };
     const rail = $('gzRail'), to = (e) => { const b = rail.getBoundingClientRect(); cb.scrub((e.clientY - b.top - 14) / (b.height - 28)); }; rail.onpointerdown = (e) => { rail.setPointerCapture(e.pointerId); to(e); }; rail.onpointermove = (e) => { if (rail.hasPointerCapture(e.pointerId)) to(e); };
   }
